@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Do2iw0Y/SkUdB90ZJuMwF9cEgeyV3H+Iol5FYH/J1RY=' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Iw/VtGyUlxwP1crdttedZJZ8KHAXg+uUT3Ap98xzmwI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -167,6 +167,14 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(
       </form>
       <p class="msg" id="cm"></p>
       <div class="tbl" style="margin-top:8px"><table id="clist"></table></div>
+    </div>
+
+    <div class="panel" style="margin-top:20px" id="owners">
+      <div class="row" style="justify-content:space-between"><h2>Qui possède cette carte ?</h2><span class="sub">Toutes les versions du joueur (normale et équipe de la semaine). Les cartes en vente ou en échange ne sont plus dans la collection du vendeur.</span></div>
+      <label style="margin-top:12px">Carte<input id="oq" placeholder="Cherche un joueur : Mbappé, Zidane…" autocomplete="off"></label>
+      <div class="cres" id="ores"></div>
+      <p class="msg" id="om"></p>
+      <div id="oout"></div>
     </div>
 
     <div class="panel" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h2>Avis des joueurs</h2><span class="sub">Un avis masqué disparaît de la page d'accueil et de la boutique.</span></div><div class="tbl" style="margin-top:12px"><table id="reviews"></table></div></div>
@@ -345,9 +353,34 @@ document.addEventListener('submit',async e=>{
     const on=f.querySelector('button').dataset.on==='1';
     try{await call('admin_ban',{p_id:cur,p_on:on,p_reason:r});await detail(cur);stats();find($('#q').value.trim())}catch(x){$('#dm').textContent=err(x);$('#dm').className='msg err'}}
 });
+/* ---------- Qui possède cette carte ? ---------- */
+let oqT=0,OC=null;
+document.addEventListener('keydown',e=>{if(e.target.id==='oq'&&e.key==='Enter')e.preventDefault()});
+document.addEventListener('input',e=>{if(e.target.id!=='oq')return;clearTimeout(oqT);const v=e.target.value.trim();
+  oqT=setTimeout(async()=>{if(v.length<2){$('#ores').innerHTML='';return}
+    try{const l=await call('admin_cards',{p_q:v});window.__ores=l;$('#ores').innerHTML=l.length?l.map((c,i)=>`<button type="button" data-opick="${i}">${esc(c.full_name)} · ${esc(c.club||'')} · ${c.ovr} · ${RAR[c.r]}</button>`).join(''):'<span class="sub">Aucune carte.</span>'}catch(x){$('#om').textContent=err(x);$('#om').className='msg err'}},250)});
+async function owners(c){
+  OC=c;$('#ores').innerHTML='';$('#oq').value='';$('#om').textContent='Chargement…';$('#om').className='msg';$('#oout').innerHTML='';
+  try{const d=await call('admin_card_owners',{p_card:c.id});ownersShow(d)}
+  catch(x){const m=(x&&x.message)||'';$('#om').textContent=/admin_card_owners|function|schema cache/i.test(m)?'Fonction absente du serveur : lance le fichier supabase-patch-31.sql dans le SQL Editor de Supabase.':err(x);$('#om').className='msg err'}
+}
+function ownersShow(d){
+  const c=d.card,v=d.versions||[],l=d.list||[],multi=v.length>1;
+  const nOwn=new Set(l.map(x=>x.id)).size,nCop=v.reduce((a,x)=>a+Number(x.copies||0),0);
+  $('#om').textContent='';
+  const low=v.length?Math.min(...v.map(x=>+x.ovr)):c.ovr,vtxt=x=>+x.ovr<=low?'Normale':'Équipe de la semaine · '+x.ovr;   // la version normale est celle qui a la note la plus basse
+  $('#oout').innerHTML=`<div class="row" style="margin-top:4px"><span class="chip">${esc(c.full_name)} · ${esc(c.club)} · ${c.ovr} · ${RAR[c.r]}<button type="button" id="onone" aria-label="Fermer">✕</button></span></div>
+    <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${fmt(nOwn)}</b><span>Joueurs</span></div><div class="kpi"><b>${fmt(nCop)}</b><span>Exemplaires</span></div>${v.map(x=>`<div class="kpi"><b>${fmt(x.owners)}</b><span>${esc(vtxt(x))} · ${fmt(x.copies)} ex.</span></div>`).join('')}</div>
+    ${l.length?`<div class="tbl" style="margin-top:12px"><table><tr><th>Pseudo</th>${multi?'<th>Version</th>':''}<th>Exemplaires</th><th>Niveau</th><th>Dans le onze</th><th>Favorite</th><th>En vente</th></tr>${l.map(x=>`<tr class="pick" data-id="${esc(x.id)}"><td><b>${esc(x.pseudo)}</b>${x.banned?' <span class="tag bad">Suspendu</span>':''}</td>${multi?`<td>${esc(vtxt({id:x.card,ovr:x.ovr}))}</td>`:''}<td>${fmt(x.n)}</td><td>${fmt(x.level)}</td><td>${x.titulaire?'Oui':''}</td><td>${x.favorite?'★':''}</td><td>${x.en_vente?fmt(x.en_vente):''}</td></tr>`).join('')}</table></div>${l.length>=500?'<p class="sub">Seuls les 500 premiers sont affichés.</p>':''}<p class="sub" style="margin-top:6px">Touche un pseudo pour ouvrir sa fiche plus bas.</p>`:'<p class="sub" style="margin-top:12px">Personne ne possède cette carte pour l’instant.</p>'}`;
+}
+document.addEventListener('click',e=>{
+  const pk=e.target.closest('[data-opick]');if(pk){owners(window.__ores[+pk.dataset.opick]);return}
+  if(e.target.id==='onone'){OC=null;$('#oout').innerHTML='';return}
+  const tr=e.target.closest('#oout tr.pick');if(tr){setTimeout(()=>{const d=$('#detail');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},50)}
+});
 document.addEventListener('click',e=>{
   const tr=e.target.closest('tr.pick');if(tr)return detail(tr.dataset.id);
-  if(e.target.id==='reload'){stats();find($('#q').value.trim());codes();twLoad();if(cur)detail(cur)}
+  if(e.target.id==='reload'){stats();find($('#q').value.trim());codes();twLoad();if(cur)detail(cur);if(OC)owners(OC)}
   if(e.target.id==='out')sb.auth.signOut().then(boot);
 });
 boot();

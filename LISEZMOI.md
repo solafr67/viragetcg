@@ -26,6 +26,8 @@ Dans **SQL Editor**, colle chaque script en entier puis clique sur **Run** :
 
 `supabase-echanges.sql` n'est plus nécessaire : le script de sécurité le remplace.
 
+3. `supabase-patch-31.sql` : à lancer **après** `supabase-securite.sql`, une fois. Il ajoute la fonction d'administration `admin_card_owners` (« Qui possède cette carte ? »). Il ne touche à aucune donnée et peut être relancé. Si tu relances un jour l'ancien `supabase-securite.sql`, relance ce fichier juste après.
+
 ## 3. Supabase : les réglages
 
 **Authentication → URL Configuration**
@@ -56,6 +58,7 @@ Un bouton **Administration** apparaît alors dans ton profil. La page permet de 
 - chercher un joueur par pseudo ou e-mail, voir son journal de pièces et ses partenaires d'échange (utile pour repérer des comptes multiples) ;
 - ajuster ses pièces avec un motif (le joueur le voit) ;
 - suspendre ou réactiver son compte.
+- voir qui possède une carte (rubrique « Qui possède cette carte ? ») : toutes ses versions (normale et équipe de la semaine), le nombre d'exemplaires de chaque joueur, s'il l'aligne dans son onze, s'il l'a en favorite et s'il en a en vente. Touche un pseudo pour ouvrir sa fiche. Une carte en vente ou en échange n'apparaît plus chez son vendeur.
 
 ## 5. Sauvegardes
 
