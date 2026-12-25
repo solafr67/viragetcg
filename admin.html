@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Iw/VtGyUlxwP1crdttedZJZ8KHAXg+uUT3Ap98xzmwI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-gjEEZFPj5TXQx3OflUFtmP8eSS3s/ZrelQfQQMhByDQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -91,6 +91,23 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(
       <div class="tbl"><table id="flag"></table></div>
     </div>
 
+    <div class="panel" style="margin-top:20px" id="toty">
+      <div class="row" style="justify-content:space-between"><h2>Équipe de l'année (TOTY)</h2><span class="sub">Cartes au fond bleu nuit avec un gros bonus (jusqu'à +12). Tu peux la préparer à l'avance : personne ne la voit avant le début. Pendant l'événement, elles sortent du booster TOTY et plus rarement de tous les boosters, puis plus jamais.</span></div>
+      <form id="tyf" class="cf" novalidate>
+        <label>Année<input name="year" maxlength="4" inputmode="numeric" placeholder="2026" autocomplete="off"></label>
+        <label>Début<input name="starts" type="datetime-local"></label>
+        <label>Fin<input name="ends" type="datetime-local"></label>
+        <label>Bonus par défaut<select name="boost"><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="4">+4</option><option value="5">+5</option><option value="6">+6</option><option value="7">+7</option><option value="8" selected>+8</option><option value="9">+9</option><option value="10">+10</option><option value="11">+11</option><option value="12">+12</option></select></label>
+        <label class="wide" style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="mythic" style="width:auto"> Toutes les cartes en Mythique (sinon Légendaire au minimum ; une Mythique compte dans la limite de 5 par équipe)</label>
+        <div class="wide"><label>Ajouter un joueur<input id="tyq" placeholder="Cherche un joueur : Kane, Yamal…" autocomplete="off"></label><div class="cres" id="tyres"></div></div>
+        <div class="wide tbl"><table id="tysel"></table></div>
+        <div class="wide row"><button class="btn gold" type="submit" id="typub">Enregistrer l'équipe de l'année</button><span class="sub" id="tyn">0 joueur (11 à 16 conseillés, 23 au plus)</span></div>
+      </form>
+      <p class="msg" id="tym"></p>
+      <p class="sub" id="tyinfo"></p>
+      <div id="tylist" style="margin-top:8px"></div>
+    </div>
+
     <div class="panel" style="margin-top:20px" id="tw">
       <div class="row" style="justify-content:space-between"><h2>Équipe de la semaine</h2><span class="sub">Les joueurs choisis reçoivent une carte spéciale (note + bonus, au moins Épique). Elle sort des boosters jusqu'à la date de fin, puis plus jamais.</span></div>
       <form id="twf" class="cf" novalidate>
@@ -170,7 +187,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(
     </div>
 
     <div class="panel" style="margin-top:20px" id="owners">
-      <div class="row" style="justify-content:space-between"><h2>Qui possède cette carte ?</h2><span class="sub">Toutes les versions du joueur (normale et équipe de la semaine). Les cartes en vente ou en échange ne sont plus dans la collection du vendeur.</span></div>
+      <div class="row" style="justify-content:space-between"><h2>Qui possède cette carte ?</h2><span class="sub">Toutes les versions du joueur (normale, équipe de la semaine, équipe de l’année). Les cartes en vente ou en échange ne sont plus dans la collection du vendeur.</span></div>
       <label style="margin-top:12px">Carte<input id="oq" placeholder="Cherche un joueur : Mbappé, Zidane…" autocomplete="off"></label>
       <div class="cres" id="ores"></div>
       <p class="msg" id="om"></p>
@@ -215,7 +232,7 @@ async function boot(){
   let ok=false;try{ok=await call('am_admin')}catch(e){}
   if(!ok){$('#login').hidden=false;$('#app').hidden=true;$('#lm').textContent="Ce compte n'est pas administrateur.";$('#lm').className='msg err';return}
   $('#login').hidden=true;$('#app').hidden=false;
-  stats();find('');reviews();codes();twInit();pushLoad();newsLoad();
+  stats();find('');reviews();codes();tyInit();twInit();pushLoad();newsLoad();
 }
 async function stats(){
   try{
@@ -229,6 +246,49 @@ async function stats(){
   }catch(e){$('#gm').textContent=err(e);$('#gm').className='msg err'}
 }
 function rvShow(l){$('#reviews').innerHTML=l.length?l.map(r=>`<tr><td><b>${esc(r.pseudo)}</b><br><span class="sub">${'★'.repeat(r.stars)} · ${new Date(r.updated_at).toLocaleDateString('fr-FR')}</span></td><td>${esc(r.body)}</td><td><button class="btn" data-rvh="${esc(r.user_id)}" data-h="${r.hidden?0:1}">${r.hidden?'Réafficher':'Masquer'}</button></td></tr>`).join(''):'<tr><td class="sub">Aucun avis pour l\'instant.</td></tr>'}
+/* ---------- équipe de l'année (TOTY) ---------- */
+let TY=[];
+const TYERR={toty_annee:'Année sur 4 chiffres, par exemple 2026.',toty_debut:'Le début doit être dans les 60 prochains jours.',toty_fin:'La fin doit être après le début (et dans le futur), 31 jours au plus après le début.',toty_nombre:'Choisis entre 1 et 23 joueurs.',toty_bonus:'Bonus de +1 à +12.',toty_commencee:'Impossible : l’événement a commencé ou quelqu’un a déjà la carte.',tw_legende:'Les Icônes (Légendes) ne peuvent pas être dans l’équipe de l’année.',carte_inconnue:'Carte introuvable.'};
+const tyerr=e=>{const m=(e&&e.message)||'';if(/admin_toty|function|schema cache/i.test(m))return 'Fonction absente du serveur : relance supabase-securite.sql dans le SQL Editor de Supabase.';return TYERR[m]||err(e)};
+const tymsg=(t,k)=>{$('#tym').textContent=t;$('#tym').className='msg'+(k?' '+k:'')};
+function tyInit(){const f=$('#tyf');if(!f)return;const now=new Date(),y=now.getMonth()>=10?now.getFullYear():now.getFullYear()-1;f.year.value=y;
+  const st=new Date(y+1,0,1,12,0,0,0),s0=st>now?st:new Date(now.getTime()+5*6e4);f.starts.value=loc(s0);const en=new Date(s0);en.setDate(en.getDate()+14);f.ends.value=loc(en);tySel();tyLoad()}
+function tySel(){
+  $('#tysel').innerHTML=TY.length?`<tr><th>Joueur</th><th>Poste</th><th>Note</th><th>Bonus</th><th></th></tr>`+TY.map((c,i)=>`<tr><td>${esc(c.full_name)}<br><span class="sub">${esc(c.club)}</span></td><td>${esc(c.pos||'')}</td><td>${c.ovr} → <b style="color:#8DB8FF">${Math.min(99,c.ovr+c.boost)}</b></td><td><select data-tyb="${i}">${Array.from({length:12},(_,k)=>k+1).map(b=>`<option value="${b}"${b===c.boost?' selected':''}>+${b}</option>`).join('')}</select></td><td><button type="button" class="btn" data-tyx="${i}">Retirer</button></td></tr>`).join(''):'<tr><td class="sub">Aucun joueur choisi. Ajoute-les un par un ; tu peux enregistrer plusieurs fois, les joueurs s’ajoutent.</td></tr>';
+  $('#tyn').textContent=`${TY.length} joueur${TY.length>1?'s':''} (11 à 16 conseillés, 23 au plus)`;
+}
+const TYST={prevue:['Prévue','tag'],live:['En cours','tag ok'],finie:['Terminée','tag']};
+async function tyLoad(){
+  try{const d=await call('admin_toty_list'),l=d.events||[],r=d.rates||{};
+    $('#tyinfo').textContent=`Booster TOTY : ${fmt(d.cost)} pièces, ${Math.round(r.toty*100)} % de chances d’une carte TOTY. Autres boosters : Légendes ${String(r.icon*100).replace('.',',')} %, Élite ${String(r.elite*100).replace('.',',')} %, championnat ${String(r.league*100).replace('.',',')} %, Europe ${String(r.std*100).replace('.',',')} %.`;
+    $('#tylist').innerHTML=l.length?l.map(w=>{const s=TYST[w.state]||TYST.finie;return `<div class="panel" style="margin-top:10px;background:rgba(40,80,200,.08);border-color:rgba(141,184,255,.3)"><div class="row" style="justify-content:space-between"><b>Équipe de l’année ${esc(w.year)}</b><span><span class="${s[1]}">${s[0]}</span> ${w.state==='prevue'?`du ${dt(w.starts)} au ${dt(w.ends)}`:w.state==='live'?`jusqu’au ${dt(w.ends)}`:`le ${dt(w.ends)}`}${w.state!=='finie'?` <button class="btn" data-tyedit="${esc(w.year)}">Modifier les dates</button> <button class="btn bad" data-tyend="${esc(w.year)}" data-st="${w.state}">${w.state==='prevue'?'Annuler':'Terminer maintenant'}</button>`:''}</span></div>
+      <div class="tbl"><table><tr><th>Carte</th><th>Poste</th><th>Note</th><th>Rareté</th><th>Joueurs qui l’ont</th><th></th></tr>${w.cards.map(c=>`<tr><td>${esc(c.name)}<br><span class="sub">${esc(c.club)}</span></td><td>${esc(c.pos||'')}</td><td><b>${c.ovr}</b> <span class="sub">(+${c.boost})</span></td><td>${RAR[c.r]}</td><td>${fmt(c.owners)}</td><td>${w.state==='prevue'&&!c.owners?`<button class="btn" data-tyrm="${esc(c.id)}">Retirer</button>`:''}</td></tr>`).join('')}</table></div></div>`}).join('')
+      :'<p class="sub">Aucune équipe de l’année pour l’instant.</p>';window.__ty=l}catch(e){$('#tylist').innerHTML=`<p class="neg">${esc(tyerr(e))}</p>`}
+}
+let tyT=0;
+document.addEventListener('input',e=>{if(e.target.id!=='tyq')return;clearTimeout(tyT);const v=e.target.value.trim();
+  tyT=setTimeout(async()=>{if(v.length<2){$('#tyres').innerHTML='';return}
+    try{const l=(await call('admin_cards',{p_q:v})).filter(c=>c.lg!=='Légendes');window.__tyres=l;$('#tyres').innerHTML=l.length?l.map((c,i)=>`<button type="button" data-typ="${i}">${esc(c.full_name)} · ${esc(c.club)} · ${c.ovr}</button>`).join(''):'<span class="sub">Aucun joueur.</span>'}catch(x){}},250)});
+document.addEventListener('keydown',e=>{if(e.target.id==='tyq'&&e.key==='Enter')e.preventDefault()});
+document.addEventListener('change',e=>{const b=e.target.closest('[data-tyb]');if(b){TY[+b.dataset.tyb].boost=+b.value;tySel()}});
+document.addEventListener('click',async e=>{const t=e.target;
+  const pk=t.closest('[data-typ]');if(pk){const c=window.__tyres[+pk.dataset.typ];if(TY.length>=23){tymsg('23 joueurs au plus.','err');return}if(!TY.some(x=>x.id===c.id))TY.push(Object.assign({},c,{boost:+$('#tyf').boost.value}));$('#tyq').value='';$('#tyres').innerHTML='';tySel();return}
+  const x=t.closest('[data-tyx]');if(x){TY.splice(+x.dataset.tyx,1);tySel();return}
+  const ed=t.closest('[data-tyedit]');if(ed){const w=(window.__ty||[]).find(v=>v.year===ed.dataset.tyedit);if(!w)return;const f=$('#tyf');f.year.value=w.year;f.starts.value=loc(new Date(w.starts));f.ends.value=loc(new Date(w.ends));f.starts.disabled=w.state!=='prevue';tymsg(w.state==='prevue'?'Dates chargées dans le formulaire : change-les puis enregistre (sans joueur, seules les dates changent).':'L’événement a commencé : seule la fin peut encore changer. Change-la puis enregistre.','');f.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const rm=t.closest('[data-tyrm]');if(rm){rm.disabled=true;try{await call('admin_toty_remove',{p_card:rm.dataset.tyrm});tyLoad();tymsg('Joueur retiré.','ok')}catch(z){rm.disabled=false;tymsg(tyerr(z),'err')}return}
+  const en=t.closest('[data-tyend]');if(en){if(en.dataset.ok!=='1'){en.dataset.ok='1';en.textContent='Confirmer';return}en.disabled=true;try{await call('admin_toty_end',{p_year:en.dataset.tyend});tyLoad();tymsg(en.dataset.st==='prevue'?'Équipe de l’année annulée : elle ne sera jamais visible des joueurs.':'Équipe de l’année terminée : ses cartes ne sortent plus des boosters et le booster TOTY n’est plus en vente.','ok')}catch(z){tymsg(tyerr(z),'err')}}
+});
+async function tyPub(f){
+  const yr=f.year.value.trim(),w=(window.__ty||[]).find(v=>v.year===yr);
+  if(!TY.length&&!w){tymsg('Ajoute au moins un joueur.','err');return}
+  // sans nouveau joueur : on renvoie les cartes existantes avec leur bonus (seules les dates changent)
+  const items=TY.length?TY.map(c=>({base:c.id,boost:c.boost})):w.cards.map(c=>({base:c.base,boost:c.boost}));
+  const a={p_year:yr,p_starts:f.starts.value&&!f.starts.disabled?new Date(f.starts.value).toISOString():null,p_ends:f.ends.value?new Date(f.ends.value).toISOString():null,p_items:items,p_mythic:TY.length?!!f.mythic.checked:!!(w&&w.cards.length&&w.cards.every(c=>c.r===5))};
+  const b=$('#typub');b.disabled=true;
+  try{const d=await call('admin_toty_publish',a);const ev=(d.events||[]).find(v=>v.year===yr);
+    tymsg(`Équipe de l’année ${yr} enregistrée : ${ev?ev.cards.length:items.length} carte${(ev?ev.cards.length:items.length)>1?'s':''}. ${ev&&ev.state==='prevue'?`Elle apparaîtra dans la Boutique le ${dt(ev.starts)}.`:'Les joueurs la voient dans la Boutique.'}`,'ok');TY=[];f.starts.disabled=false;tySel();tyLoad()}
+  catch(x){tymsg(tyerr(x),'err')}finally{b.disabled=false}
+}
 /* ---------- équipe de la semaine ---------- */
 let TW=[];
 const TWERR={tw_semaine:'Semaine au format 2026-47.',tw_fin:'La date de fin doit être dans le futur, à 15 jours au plus.',tw_nombre:'Choisis entre 1 et 15 joueurs.',tw_bonus:'Bonus de +1 à +6.',tw_legende:'Les Icônes (Légendes) ne peuvent pas être dans l’équipe de la semaine.',carte_inconnue:'Carte introuvable.'};
@@ -344,6 +404,7 @@ document.addEventListener('submit',async e=>{
   else if(f.id==='sf')find($('#q').value.trim());
   else if(f.id==='cf')cSave(f);
   else if(f.id==='twf')twPub(f);
+  else if(f.id==='tyf')tyPub(f);
   else if(f.id==='af'){const dlt=parseInt(f.d.value,10),r=f.r.value.trim();if(!dlt||!r){$('#dm').textContent='Montant et motif obligatoires.';return}
     try{await call('admin_coins',{p_id:cur,p_delta:dlt,p_reason:r});await detail(cur);stats();find($('#q').value.trim());$('#dm').textContent='Ajustement appliqué.';$('#dm').className='msg ok'}catch(x){$('#dm').textContent=err(x);$('#dm').className='msg err'}}
   else if(f.id==='rf'){const np=f.p.value.trim(),r=f.r.value.trim();
@@ -368,10 +429,10 @@ function ownersShow(d){
   const c=d.card,v=d.versions||[],l=d.list||[],multi=v.length>1;
   const nOwn=new Set(l.map(x=>x.id)).size,nCop=v.reduce((a,x)=>a+Number(x.copies||0),0);
   $('#om').textContent='';
-  const low=v.length?Math.min(...v.map(x=>+x.ovr)):c.ovr,vtxt=x=>+x.ovr<=low?'Normale':'Équipe de la semaine · '+x.ovr;   // la version normale est celle qui a la note la plus basse
+  const vtxt=x=>x.sp==='toty'?'Équipe de l’année '+(x.week||'')+' · '+x.ovr:x.sp==='sem'?'Équipe de la semaine '+(x.week||'')+' · '+x.ovr:'Normale';
   $('#oout').innerHTML=`<div class="row" style="margin-top:4px"><span class="chip">${esc(c.full_name)} · ${esc(c.club)} · ${c.ovr} · ${RAR[c.r]}<button type="button" id="onone" aria-label="Fermer">✕</button></span></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${fmt(nOwn)}</b><span>Joueurs</span></div><div class="kpi"><b>${fmt(nCop)}</b><span>Exemplaires</span></div>${v.map(x=>`<div class="kpi"><b>${fmt(x.owners)}</b><span>${esc(vtxt(x))} · ${fmt(x.copies)} ex.</span></div>`).join('')}</div>
-    ${l.length?`<div class="tbl" style="margin-top:12px"><table><tr><th>Pseudo</th>${multi?'<th>Version</th>':''}<th>Exemplaires</th><th>Niveau</th><th>Dans le onze</th><th>Favorite</th><th>En vente</th></tr>${l.map(x=>`<tr class="pick" data-id="${esc(x.id)}"><td><b>${esc(x.pseudo)}</b>${x.banned?' <span class="tag bad">Suspendu</span>':''}</td>${multi?`<td>${esc(vtxt({id:x.card,ovr:x.ovr}))}</td>`:''}<td>${fmt(x.n)}</td><td>${fmt(x.level)}</td><td>${x.titulaire?'Oui':''}</td><td>${x.favorite?'★':''}</td><td>${x.en_vente?fmt(x.en_vente):''}</td></tr>`).join('')}</table></div>${l.length>=500?'<p class="sub">Seuls les 500 premiers sont affichés.</p>':''}<p class="sub" style="margin-top:6px">Touche un pseudo pour ouvrir sa fiche plus bas.</p>`:'<p class="sub" style="margin-top:12px">Personne ne possède cette carte pour l’instant.</p>'}`;
+    ${l.length?`<div class="tbl" style="margin-top:12px"><table><tr><th>Pseudo</th>${multi?'<th>Version</th>':''}<th>Exemplaires</th><th>Niveau</th><th>Dans le onze</th><th>Favorite</th><th>En vente</th></tr>${l.map(x=>`<tr class="pick" data-id="${esc(x.id)}"><td><b>${esc(x.pseudo)}</b>${x.banned?' <span class="tag bad">Suspendu</span>':''}</td>${multi?`<td>${esc(vtxt(x))}</td>`:''}<td>${fmt(x.n)}</td><td>${fmt(x.level)}</td><td>${x.titulaire?'Oui':''}</td><td>${x.favorite?'★':''}</td><td>${x.en_vente?fmt(x.en_vente):''}</td></tr>`).join('')}</table></div>${l.length>=500?'<p class="sub">Seuls les 500 premiers sont affichés.</p>':''}<p class="sub" style="margin-top:6px">Touche un pseudo pour ouvrir sa fiche plus bas.</p>`:'<p class="sub" style="margin-top:12px">Personne ne possède cette carte pour l’instant.</p>'}`;
 }
 document.addEventListener('click',e=>{
   const pk=e.target.closest('[data-opick]');if(pk){owners(window.__ores[+pk.dataset.opick]);return}
@@ -380,7 +441,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{
   const tr=e.target.closest('tr.pick');if(tr)return detail(tr.dataset.id);
-  if(e.target.id==='reload'){stats();find($('#q').value.trim());codes();twLoad();if(cur)detail(cur);if(OC)owners(OC)}
+  if(e.target.id==='reload'){stats();find($('#q').value.trim());codes();tyLoad();twLoad();if(cur)detail(cur);if(OC)owners(OC)}
   if(e.target.id==='out')sb.auth.signOut().then(boot);
 });
 boot();
