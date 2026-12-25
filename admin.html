@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-q5odteI4+hBLAasZ15u3WIFAjd9rBubCWYcJPjf/gJg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-JTAS6ddcqmFWuWopPek8jTLm5rJ6H13i4BXieiiykYQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -91,8 +91,23 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(
       <div class="tbl"><table id="flag"></table></div>
     </div>
 
+    <div class="panel" style="margin-top:20px" id="auto">
+      <div class="row" style="justify-content:space-between"><h2>Automatisation</h2><span class="sub">Le serveur récupère tout seul les matchs, les scores, les buteurs et les cotes. Il crée chaque semaine une journée de pronostics avec les 10 plus belles affiches, paie les pronostics et les paris à la fin des matchs, et publie l’équipe de la semaine le lundi à 22 h.</span></div>
+      <form id="auf" class="cf" novalidate autocomplete="off">
+        <label>Clé football-data.org<input name="fd" type="password" placeholder="colle la clé ici" autocomplete="off" spellcheck="false"></label>
+        <label>Clé The Odds API (cotes)<input name="odds" type="password" placeholder="colle la clé ici" autocomplete="off" spellcheck="false"></label>
+        <label style="display:flex;flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="prono" style="width:auto"> Pronostics et paris automatiques</label>
+        <label style="display:flex;flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="totw" style="width:auto"> Équipe de la semaine automatique</label>
+        <div class="wide row"><button class="btn gold" type="submit" id="ausave">Enregistrer</button><button type="button" class="btn" id="ausync">Synchroniser maintenant</button><button type="button" class="btn" id="aurefresh">Actualiser</button><button type="button" class="btn" id="autw">Aperçu de l’équipe de la semaine</button></div>
+      </form>
+      <p class="sub" style="margin-top:8px">Les clés restent sur le serveur : elles ne sont jamais réaffichées ici et ne passent par personne d’autre. Laisse un champ vide pour garder la clé actuelle ; tape <b>supprimer</b> pour l’effacer. Clés gratuites : <a href="https://www.football-data.org/client/register" target="_blank" rel="noopener">football-data.org</a> (10 requêtes par minute) et <a href="https://the-odds-api.com/" target="_blank" rel="noopener">the-odds-api.com</a> (500 requêtes par mois, environ 7 par jour sont utilisées).</p>
+      <p class="msg" id="aum"></p>
+      <div id="auinfo"></div>
+      <div id="autwbox"></div>
+    </div>
+
     <div class="panel" style="margin-top:20px" id="prono">
-      <div class="row" style="justify-content:space-between"><h2>Pronostics</h2><span class="sub">Les joueurs donnent le score avant le coup d'envoi. Quand tu saisis le score final, ils sont payés tout de suite : score exact 300 pièces, bon résultat 100 pièces.</span></div>
+      <div class="row" style="justify-content:space-between"><h2>Pronostics</h2><span class="sub">Les joueurs donnent le score avant le coup d'envoi. Quand tu saisis le score final, ils sont payés tout de suite : score exact 300 pièces, bon résultat 100 pièces, paris gagnés mise × cote. Avec l’automatisation, les journées, les cotes et les scores se font tout seuls ; tu peux encore ajouter des matchs ou des cotes à la main.</span></div>
       <form id="pnf" class="cf" novalidate>
         <label class="wide">Titre de la journée<input name="ptitle" maxlength="60" placeholder="Week-end du 2 au 4 janvier" autocomplete="off"></label>
         <div class="wide tbl"><table id="pnrows"></table></div>
@@ -244,7 +259,7 @@ async function boot(){
   let ok=false;try{ok=await call('am_admin')}catch(e){}
   if(!ok){$('#login').hidden=false;$('#app').hidden=true;$('#lm').textContent="Ce compte n'est pas administrateur.";$('#lm').className='msg err';return}
   $('#login').hidden=true;$('#app').hidden=false;
-  stats();find('');reviews();codes();pnInit();tyInit();twInit();pushLoad();newsLoad();
+  stats();find('');reviews();codes();auLoad();pnInit();tyInit();twInit();pushLoad();newsLoad();
 }
 async function stats(){
   try{
@@ -258,11 +273,46 @@ async function stats(){
   }catch(e){$('#gm').textContent=err(e);$('#gm').className='msg err'}
 }
 function rvShow(l){$('#reviews').innerHTML=l.length?l.map(r=>`<tr><td><b>${esc(r.pseudo)}</b><br><span class="sub">${'★'.repeat(r.stars)} · ${new Date(r.updated_at).toLocaleDateString('fr-FR')}</span></td><td>${esc(r.body)}</td><td><button class="btn" data-rvh="${esc(r.user_id)}" data-h="${r.hidden?0:1}">${r.hidden?'Réafficher':'Masquer'}</button></td></tr>`).join(''):'<tr><td class="sub">Aucun avis pour l\'instant.</td></tr>'}
+/* ---------- automatisation ---------- */
+const AUERR={auto_cle:'Clé invalide : colle-la telle quelle (lettres et chiffres, 20 à 64 caractères).',auto_club:'Club inconnu dans le jeu.',prono_cote:'Cotes invalides : 3 nombres entre 1,01 et 100.'};
+const auerr=e=>{const m=(e&&e.message)||'';if(/admin_auto|function|schema cache/i.test(m))return 'Fonction absente du serveur : relance supabase-securite.sql dans le SQL Editor de Supabase.';return AUERR[m]||err(e)};
+const aumsg=(t,k)=>{$('#aum').textContent=t;$('#aum').className='msg'+(k?' '+k:'')};
+const ago=t=>{if(!t)return 'jamais';const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'à l’instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`};
+let AUall=false;
+function auShow(d){window.__au=d;const f=$('#auf');f.prono.checked=!!d.prono_on;f.totw.checked=!!d.totw_on;
+  f.fd.placeholder=d.fd?'clé enregistrée ✓':'colle la clé ici';f.odds.placeholder=d.odds?'clé enregistrée ✓':'colle la clé ici';
+  const warn=[!d.net&&'l’extension pg_net n’est pas activée (Database › Extensions)',!d.cron&&'l’extension pg_cron n’est pas activée (Database › Extensions)'].filter(Boolean);
+  const lt=d.last_totw||{},un=(d.teams||[]).filter(t=>!t.club),teams=AUall?d.teams||[]:un;
+  $('#auinfo').innerHTML=`${warn.length?`<p class="neg">Attention : ${warn.join(' ; ')}. Active-la puis relance supabase-securite.sql.</p>`:''}
+    <div class="kpis" style="margin-top:10px">
+      <div class="kpi"><b>${d.fd?'✓':'✗'}</b><span>Clé football-data</span></div><div class="kpi"><b>${d.odds?'✓':'✗'}</b><span>Clé des cotes</span></div>
+      <div class="kpi"><b>${fmt(d.upcoming)}</b><span>Matchs à venir (7 j)</span></div><div class="kpi"><b>${ago(d.t_matches)}</b><span>Dernière mise à jour des matchs</span></div>
+      <div class="kpi"><b>${d.odds_left==null?'–':fmt(d.odds_left)}</b><span>Requêtes de cotes restantes ce mois</span></div>
+      <div class="kpi"><b>${lt.week?esc(lt.week):'–'}</b><span>Dernière équipe auto ${lt.week?(lt.ok?'· publiée':'· non publiée'):''}</span></div></div>
+    <h3 style="margin-top:16px">Relevés des buteurs</h3><p class="sub" style="margin:4px 0 8px">Il faut deux relevés à 6 jours d’écart pour calculer les buts de la semaine : la première équipe automatique est possible une semaine après la mise en route.</p>
+    <div class="tbl"><table><tr><th>Championnat</th><th>Jours relevés</th><th>Dernier</th></tr>${(d.scorers||[]).map(x=>`<tr><td>${esc(x.comp)}</td><td>${fmt(x.days)}</td><td>${esc(x.last)}</td></tr>`).join('')||'<tr><td class="sub" colspan="3">Aucun relevé pour l’instant.</td></tr>'}</table></div>
+    <h3 style="margin-top:16px">Équipes reconnues</h3><p class="sub" style="margin:4px 0 8px">Chaque équipe de football-data est reliée à un club du jeu (écusson, cartes de l’équipe de la semaine). ${un.length?`<b>${un.length}</b> équipe${un.length>1?'s':''} sans club : choisis le bon club ou laisse « aucun » (équipe hors jeu).`:'Toutes les équipes sont reliées.'} <button type="button" class="btn" id="auall">${AUall?'Seulement les équipes sans club':`Voir les ${fmt((d.teams||[]).length)} équipes`}</button></p>
+    ${teams.length?`<div class="tbl" style="max-height:360px;overflow:auto"><table><tr><th>Équipe</th><th>Compétition</th><th>Club du jeu</th></tr>${teams.map(t=>`<tr><td>${esc(t.name)}${t.short&&t.short!==t.name?`<br><span class="sub">${esc(t.short)}</span>`:''}</td><td>${esc(t.comp||'')}</td><td><select data-aumap="${t.id}"><option value="">aucun</option>${(t.options||[]).map(o=>`<option${o===t.club?' selected':''}>${esc(o)}</option>`).join('')}</select>${t.manual?' <span class="sub">(manuel)</span>':''}</td></tr>`).join('')}</table></div>`:''}
+    <h3 style="margin-top:16px">Journal</h3><div class="tbl" style="max-height:260px;overflow:auto"><table>${(d.log||[]).map(l=>`<tr><td class="sub" style="white-space:nowrap">${dt(l.at)}</td><td class="${l.k==='erreur'?'neg':''}">${esc(l.m)}</td></tr>`).join('')||'<tr><td class="sub">Rien pour l’instant.</td></tr>'}</table></div>`}
+async function auLoad(){if(!$('#auf'))return;try{auShow(await call('admin_auto_info'))}catch(e){$('#auinfo').innerHTML=`<p class="neg">${esc(auerr(e))}</p>`}}
+$('#auf')&&$('#auf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=v=>{v=v.trim();return v===''?null:/^supprimer$/i.test(v)?'':v};
+  const b=$('#ausave');b.disabled=true;try{auShow(await call('admin_auto_save',{p_fd_key:k(f.fd.value),p_odds_key:k(f.odds.value),p_prono:f.prono.checked,p_totw:f.totw.checked}));f.fd.value='';f.odds.value='';aumsg('Enregistré. La première synchronisation part dans les 10 minutes (ou clique sur « Synchroniser maintenant »).','ok')}catch(x){aumsg(auerr(x),'err')}finally{b.disabled=false}});
+document.addEventListener('change',async e=>{const s=e.target.closest('[data-aumap]');if(!s)return;try{auShow(await call('admin_auto_map',{p_team:+s.dataset.aumap,p_club:s.value||null}));aumsg('Club enregistré.','ok')}catch(x){aumsg(auerr(x),'err')}});
+document.addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='auall'){AUall=!AUall;auShow(window.__au);return}
+  if(t.id==='ausync'||t.id==='aurefresh'){t.disabled=true;try{auShow(await call('admin_auto_sync',{p_fetch:t.id==='ausync'}));aumsg(t.id==='ausync'?'Demandes envoyées. Les réponses arrivent en quelques secondes : clique sur « Actualiser » dans une minute.':'À jour.','ok');pnLoad()}catch(x){aumsg(auerr(x),'err')}finally{t.disabled=false}return}
+  if(t.id==='autw'){t.disabled=true;try{const p=await call('admin_auto_totw'),c=p.cards||[];
+      $('#autwbox').innerHTML=`<h3 style="margin-top:16px">Aperçu de l’équipe de la semaine</h3><p class="sub" style="margin:4px 0 8px">Ce que le serveur publierait maintenant (${c.length} joueur${c.length>1?'s':''}, il en faut 11 au moins). Les 11 premiers forment le onze en 4-3-3.${(p.missing||[]).length?` Pas encore assez de relevés pour : ${esc(p.missing.join(', '))}.`:''}</p>
+        <div class="tbl"><table><tr><th></th><th>Joueur</th><th>Poste</th><th>Note</th><th>Pourquoi</th></tr>${c.map((x,i)=>`<tr><td class="sub">${i<11?'Onze':'Remplaçant'}</td><td>${esc(x.name)}<br><span class="sub">${esc(x.club)}</span></td><td>${esc(x.pos)}</td><td>${x.ovr} → <b>${Math.min(99,x.ovr+x.boost)}</b> <span class="sub">(+${x.boost})</span></td><td class="sub">${esc(x.why)}</td></tr>`).join('')||'<tr><td class="sub">Pas encore de données.</td></tr>'}</table></div>`}catch(x){aumsg(auerr(x),'err')}finally{t.disabled=false}return}
+});
 /* ---------- pronostics ---------- */
 let PNR=[],PNE=null;   // lignes du formulaire ; journée en cours de modification
 const PNERR={prono_titre:'Donne un titre de 3 à 60 caractères.',prono_nombre:'Ajoute entre 1 et 20 matchs.',prono_equipe:'Chaque équipe doit avoir un nom (2 à 40 caractères).',prono_date:'La date du match doit être dans le futur (60 jours au plus).',prono_inconnu:'Match ou journée introuvable.',prono_paye:'Ce match est déjà payé : impossible de le changer.',prono_pas_joue:'Le match n’a pas encore commencé.',prono_score:'Score invalide (0 à 20).'};
 const pnerr=e=>{const m=(e&&e.message)||'';if(/admin_prono|function|schema cache/i.test(m))return 'Fonction absente du serveur : relance supabase-securite.sql dans le SQL Editor de Supabase.';return PNERR[m]||err(e)};
 const pnmsg=(t,k)=>{$('#pnm').textContent=t;$('#pnm').className='msg'+(k?' '+k:'')};
+function pnOdds(m){const o=m.odds,w=m.wn?`<br><span class="sub">${fmt(m.wn)} pari${m.wn>1?'s':''} · ${fmt(m.wsum)} misées${m.paid?` · ${fmt(m.wout)} versées`:''}</span>`:'';
+  if(m.paid||m.started)return (o?o.map(x=>Number(x).toFixed(2)).join(' · '):'<span class="sub">–</span>')+w;
+  return `<span class="row" style="gap:4px;flex-wrap:nowrap">${[0,1,2].map(i=>`<input type="number" step="0.01" min="1.01" max="100" value="${o?o[i]:''}" data-pno="${m.id}" data-i="${i}" style="width:66px" aria-label="Cote ${['1','N','2'][i]}">`).join('')}<button class="btn" data-pnodds="${m.id}">OK</button></span>${m.auto?'<span class="sub">auto</span>':''}${w}`}
 function pnRow(){const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(21,0,0,0);return{home:'',away:'',comp:'',kickoff:loc(d)}}
 function pnInit(){if(!$('#pnf'))return;PNR=[pnRow()];pnRows();pnLoad()}
 function pnRows(){
@@ -274,7 +324,7 @@ async function pnLoad(){
   try{const d=await call('admin_prono_list');window.__pn=d.rounds||[];
     $('#pnclubs').innerHTML=(d.clubs||[]).map(c=>`<option value="${esc(c)}">`).join('');
     $('#pnlist').innerHTML=(d.rounds||[]).length?d.rounds.map(r=>`<div class="panel" style="margin-top:10px;background:rgba(255,255,255,.02)"><div class="row" style="justify-content:space-between"><b>${esc(r.title)}</b><span>${r.hidden?'<span class="tag">Masquée</span> ':''}<button class="btn" data-pnedit="${r.id}">Ajouter des matchs</button> <button class="btn" data-pnhide="${r.id}" data-on="${r.hidden?0:1}">${r.hidden?'Afficher':'Masquer'}</button></span></div>
-      <div class="tbl"><table><tr><th>Match</th><th>Coup d’envoi</th><th>Pronostics</th><th>Score final</th></tr>${r.matches.map(m=>`<tr><td><b>${esc(m.home)} – ${esc(m.away)}</b>${m.comp?`<br><span class="sub">${esc(m.comp)}</span>`:''}</td><td>${dt(m.kickoff)}</td><td>${fmt(m.n)}</td><td>${
+      <div class="tbl"><table><tr><th>Match</th><th>Coup d’envoi</th><th>Pronostics</th><th>Cotes 1 · N · 2</th><th>Score final</th></tr>${r.matches.map(m=>`<tr><td><b>${esc(m.home)} – ${esc(m.away)}</b>${m.comp?`<br><span class="sub">${esc(m.comp)}</span>`:''}</td><td>${dt(m.kickoff)}</td><td>${fmt(m.n)}</td><td>${pnOdds(m)}</td><td>${
         m.paid?(m.void?'<span class="tag">Annulé</span>':`<b>${m.hs}-${m.aws}</b> <span class="sub">· ${fmt(m.won)} gagnant${m.won>1?'s':''} · ${fmt(m.paidout)} pièces versées</span>`)
         :m.started?`<span class="row" style="gap:6px;flex-wrap:nowrap"><input type="number" min="0" max="20" value="0" data-pnh="${m.id}" style="width:62px"> – <input type="number" min="0" max="20" value="0" data-pna="${m.id}" style="width:62px"> <button class="btn gold" data-pnres="${m.id}">Valider</button> <button class="btn" data-pnvoid="${m.id}">Annulé</button></span>`
         :`<span class="sub">Pas encore joué</span> <button class="btn bad" data-pndel="${m.id}">Supprimer</button>`}</td></tr>`).join('')}</table></div></div>`).join('')
@@ -288,10 +338,12 @@ document.addEventListener('click',async e=>{const t=e.target;
   const ed=t.closest('[data-pnedit]');if(ed){const r=(window.__pn||[]).find(v=>v.id===+ed.dataset.pnedit);if(!r)return;PNE=r.id;$('#pnf').ptitle.value=r.title;PNR=[pnRow()];pnRows();pnmsg(`Ajoute les nouveaux matchs de « ${r.title} » puis enregistre (tu peux aussi changer le titre).`,'');$('#pnf').scrollIntoView({behavior:'smooth',block:'start'});return}
   const hd=t.closest('[data-pnhide]');if(hd){try{await call('admin_prono_hide',{p_round:+hd.dataset.pnhide,p_on:hd.dataset.on==='1'});pnLoad()}catch(z){pnmsg(pnerr(z),'err')}return}
   const dl=t.closest('[data-pndel]');if(dl){if(dl.dataset.ok!=='1'){dl.dataset.ok='1';dl.textContent='Confirmer';return}try{await call('admin_prono_del',{p_match:+dl.dataset.pndel});pnLoad();pnmsg('Match supprimé (et ses pronostics).','ok')}catch(z){pnmsg(pnerr(z),'err')}return}
+  const od=t.closest('[data-pnodds]');if(od){const id=od.dataset.pnodds,v=[0,1,2].map(i=>document.querySelector(`[data-pno="${id}"][data-i="${i}"]`).value.trim().replace(',','.'));
+    const p=v.every(x=>x==='')?null:v.map(Number);try{await call('admin_prono_odds',{p_match:+id,p_odds:p});pnLoad();pnmsg(p?'Cotes enregistrées : les joueurs peuvent parier sur ce match.':'Cotes retirées.','ok')}catch(z){pnmsg(auerr(z),'err')}return}
   const rs=t.closest('[data-pnres]');if(rs){const id=rs.dataset.pnres,h=+document.querySelector(`[data-pnh="${id}"]`).value,a=+document.querySelector(`[data-pna="${id}"]`).value;
     if(rs.dataset.ok!==`${h}-${a}`){rs.dataset.ok=`${h}-${a}`;rs.textContent=`Confirmer ${h}-${a}`;return}
-    rs.disabled=true;try{await call('admin_prono_result',{p_match:+id,p_hs:h,p_as:a,p_void:false});pnLoad();pnmsg(`Score ${h}-${a} enregistré : les bons pronostics sont payés.`,'ok')}catch(z){rs.disabled=false;pnmsg(pnerr(z),'err')}return}
-  const vd=t.closest('[data-pnvoid]');if(vd){if(vd.dataset.ok!=='1'){vd.dataset.ok='1';vd.textContent='Confirmer : annulé';return}try{await call('admin_prono_result',{p_match:+vd.dataset.pnvoid,p_hs:null,p_as:null,p_void:true});pnLoad();pnmsg('Match annulé : personne ne gagne de points.','ok')}catch(z){pnmsg(pnerr(z),'err')}return}
+    rs.disabled=true;try{await call('admin_prono_result',{p_match:+id,p_hs:h,p_as:a,p_void:false});pnLoad();pnmsg(`Score ${h}-${a} enregistré : les bons pronostics et les paris gagnants sont payés.`,'ok')}catch(z){rs.disabled=false;pnmsg(pnerr(z),'err')}return}
+  const vd=t.closest('[data-pnvoid]');if(vd){if(vd.dataset.ok!=='1'){vd.dataset.ok='1';vd.textContent='Confirmer : annulé';return}try{await call('admin_prono_result',{p_match:+vd.dataset.pnvoid,p_hs:null,p_as:null,p_void:true});pnLoad();pnmsg('Match annulé : personne ne gagne de points, les mises sont rendues.','ok')}catch(z){pnmsg(pnerr(z),'err')}return}
 });
 async function pnPub(f){
   const rows=PNR.filter(r=>r.home.trim()||r.away.trim());
