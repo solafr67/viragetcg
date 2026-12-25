@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-gjEEZFPj5TXQx3OflUFtmP8eSS3s/ZrelQfQQMhByDQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-q5odteI4+hBLAasZ15u3WIFAjd9rBubCWYcJPjf/gJg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -89,6 +89,18 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(
       <h3 style="margin-top:18px">Pseudos à vérifier</h3>
       <p class="sub" style="margin:4px 0 8px">Pseudos qui ne passent pas le filtre actuel (comptes créés avant sa mise en place). Clique pour ouvrir la fiche et renommer.</p>
       <div class="tbl"><table id="flag"></table></div>
+    </div>
+
+    <div class="panel" style="margin-top:20px" id="prono">
+      <div class="row" style="justify-content:space-between"><h2>Pronostics</h2><span class="sub">Les joueurs donnent le score avant le coup d'envoi. Quand tu saisis le score final, ils sont payés tout de suite : score exact 300 pièces, bon résultat 100 pièces.</span></div>
+      <form id="pnf" class="cf" novalidate>
+        <label class="wide">Titre de la journée<input name="ptitle" maxlength="60" placeholder="Week-end du 2 au 4 janvier" autocomplete="off"></label>
+        <div class="wide tbl"><table id="pnrows"></table></div>
+        <div class="wide row"><button type="button" class="btn" id="pnadd">+ Ajouter un match</button><button class="btn gold" type="submit" id="pnpub">Créer la journée</button><button type="button" class="btn" id="pnnew" hidden>Annuler la modification</button><span class="sub" id="pnn"></span></div>
+      </form>
+      <datalist id="pnclubs"></datalist><datalist id="pncomps"><option value="Ligue 1"><option value="Premier League"><option value="LaLiga"><option value="Serie A"><option value="Bundesliga"><option value="Ligue des champions"><option value="Ligue Europa"><option value="Coupe de France"><option value="Amical"></datalist>
+      <p class="msg" id="pnm"></p>
+      <div id="pnlist" style="margin-top:8px"></div>
     </div>
 
     <div class="panel" style="margin-top:20px" id="toty">
@@ -232,7 +244,7 @@ async function boot(){
   let ok=false;try{ok=await call('am_admin')}catch(e){}
   if(!ok){$('#login').hidden=false;$('#app').hidden=true;$('#lm').textContent="Ce compte n'est pas administrateur.";$('#lm').className='msg err';return}
   $('#login').hidden=true;$('#app').hidden=false;
-  stats();find('');reviews();codes();tyInit();twInit();pushLoad();newsLoad();
+  stats();find('');reviews();codes();pnInit();tyInit();twInit();pushLoad();newsLoad();
 }
 async function stats(){
   try{
@@ -246,6 +258,49 @@ async function stats(){
   }catch(e){$('#gm').textContent=err(e);$('#gm').className='msg err'}
 }
 function rvShow(l){$('#reviews').innerHTML=l.length?l.map(r=>`<tr><td><b>${esc(r.pseudo)}</b><br><span class="sub">${'★'.repeat(r.stars)} · ${new Date(r.updated_at).toLocaleDateString('fr-FR')}</span></td><td>${esc(r.body)}</td><td><button class="btn" data-rvh="${esc(r.user_id)}" data-h="${r.hidden?0:1}">${r.hidden?'Réafficher':'Masquer'}</button></td></tr>`).join(''):'<tr><td class="sub">Aucun avis pour l\'instant.</td></tr>'}
+/* ---------- pronostics ---------- */
+let PNR=[],PNE=null;   // lignes du formulaire ; journée en cours de modification
+const PNERR={prono_titre:'Donne un titre de 3 à 60 caractères.',prono_nombre:'Ajoute entre 1 et 20 matchs.',prono_equipe:'Chaque équipe doit avoir un nom (2 à 40 caractères).',prono_date:'La date du match doit être dans le futur (60 jours au plus).',prono_inconnu:'Match ou journée introuvable.',prono_paye:'Ce match est déjà payé : impossible de le changer.',prono_pas_joue:'Le match n’a pas encore commencé.',prono_score:'Score invalide (0 à 20).'};
+const pnerr=e=>{const m=(e&&e.message)||'';if(/admin_prono|function|schema cache/i.test(m))return 'Fonction absente du serveur : relance supabase-securite.sql dans le SQL Editor de Supabase.';return PNERR[m]||err(e)};
+const pnmsg=(t,k)=>{$('#pnm').textContent=t;$('#pnm').className='msg'+(k?' '+k:'')};
+function pnRow(){const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(21,0,0,0);return{home:'',away:'',comp:'',kickoff:loc(d)}}
+function pnInit(){if(!$('#pnf'))return;PNR=[pnRow()];pnRows();pnLoad()}
+function pnRows(){
+  $('#pnrows').innerHTML=`<tr><th>Domicile</th><th>Extérieur</th><th>Compétition</th><th>Coup d’envoi</th><th></th></tr>`+PNR.map((r,i)=>`<tr><td><input data-pn="${i}" data-k="home" list="pnclubs" value="${esc(r.home)}" placeholder="Lens" maxlength="40"></td><td><input data-pn="${i}" data-k="away" list="pnclubs" value="${esc(r.away)}" placeholder="PSG" maxlength="40"></td><td><input data-pn="${i}" data-k="comp" list="pncomps" value="${esc(r.comp)}" placeholder="Ligue 1" maxlength="40"></td><td><input data-pn="${i}" data-k="kickoff" type="datetime-local" value="${esc(r.kickoff)}"></td><td><button type="button" class="btn" data-pnx="${i}">Retirer</button></td></tr>`).join('');
+  $('#pnn').textContent=`${PNR.length} match${PNR.length>1?'s':''} · les noms des clubs du jeu affichent leur écusson`;
+  $('#pnpub').textContent=PNE?'Ajouter ces matchs à la journée':'Créer la journée';$('#pnnew').hidden=!PNE;
+}
+async function pnLoad(){
+  try{const d=await call('admin_prono_list');window.__pn=d.rounds||[];
+    $('#pnclubs').innerHTML=(d.clubs||[]).map(c=>`<option value="${esc(c)}">`).join('');
+    $('#pnlist').innerHTML=(d.rounds||[]).length?d.rounds.map(r=>`<div class="panel" style="margin-top:10px;background:rgba(255,255,255,.02)"><div class="row" style="justify-content:space-between"><b>${esc(r.title)}</b><span>${r.hidden?'<span class="tag">Masquée</span> ':''}<button class="btn" data-pnedit="${r.id}">Ajouter des matchs</button> <button class="btn" data-pnhide="${r.id}" data-on="${r.hidden?0:1}">${r.hidden?'Afficher':'Masquer'}</button></span></div>
+      <div class="tbl"><table><tr><th>Match</th><th>Coup d’envoi</th><th>Pronostics</th><th>Score final</th></tr>${r.matches.map(m=>`<tr><td><b>${esc(m.home)} – ${esc(m.away)}</b>${m.comp?`<br><span class="sub">${esc(m.comp)}</span>`:''}</td><td>${dt(m.kickoff)}</td><td>${fmt(m.n)}</td><td>${
+        m.paid?(m.void?'<span class="tag">Annulé</span>':`<b>${m.hs}-${m.aws}</b> <span class="sub">· ${fmt(m.won)} gagnant${m.won>1?'s':''} · ${fmt(m.paidout)} pièces versées</span>`)
+        :m.started?`<span class="row" style="gap:6px;flex-wrap:nowrap"><input type="number" min="0" max="20" value="0" data-pnh="${m.id}" style="width:62px"> – <input type="number" min="0" max="20" value="0" data-pna="${m.id}" style="width:62px"> <button class="btn gold" data-pnres="${m.id}">Valider</button> <button class="btn" data-pnvoid="${m.id}">Annulé</button></span>`
+        :`<span class="sub">Pas encore joué</span> <button class="btn bad" data-pndel="${m.id}">Supprimer</button>`}</td></tr>`).join('')}</table></div></div>`).join('')
+    :'<p class="sub">Aucune journée de pronostics pour l’instant.</p>'}catch(e){$('#pnlist').innerHTML=`<p class="neg">${esc(pnerr(e))}</p>`}
+}
+document.addEventListener('input',e=>{const t=e.target.closest('[data-pn]');if(t){PNR[+t.dataset.pn][t.dataset.k]=t.value}});
+document.addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='pnadd'){if(PNR.length>=20){pnmsg('20 matchs au plus.','err');return}const last=PNR[PNR.length-1];const r=pnRow();if(last){r.comp=last.comp;r.kickoff=last.kickoff}PNR.push(r);pnRows();return}
+  if(t.id==='pnnew'){PNE=null;$('#pnf').ptitle.value='';PNR=[pnRow()];pnRows();pnmsg('');return}
+  const x=t.closest('[data-pnx]');if(x){PNR.splice(+x.dataset.pnx,1);if(!PNR.length)PNR=[pnRow()];pnRows();return}
+  const ed=t.closest('[data-pnedit]');if(ed){const r=(window.__pn||[]).find(v=>v.id===+ed.dataset.pnedit);if(!r)return;PNE=r.id;$('#pnf').ptitle.value=r.title;PNR=[pnRow()];pnRows();pnmsg(`Ajoute les nouveaux matchs de « ${r.title} » puis enregistre (tu peux aussi changer le titre).`,'');$('#pnf').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const hd=t.closest('[data-pnhide]');if(hd){try{await call('admin_prono_hide',{p_round:+hd.dataset.pnhide,p_on:hd.dataset.on==='1'});pnLoad()}catch(z){pnmsg(pnerr(z),'err')}return}
+  const dl=t.closest('[data-pndel]');if(dl){if(dl.dataset.ok!=='1'){dl.dataset.ok='1';dl.textContent='Confirmer';return}try{await call('admin_prono_del',{p_match:+dl.dataset.pndel});pnLoad();pnmsg('Match supprimé (et ses pronostics).','ok')}catch(z){pnmsg(pnerr(z),'err')}return}
+  const rs=t.closest('[data-pnres]');if(rs){const id=rs.dataset.pnres,h=+document.querySelector(`[data-pnh="${id}"]`).value,a=+document.querySelector(`[data-pna="${id}"]`).value;
+    if(rs.dataset.ok!==`${h}-${a}`){rs.dataset.ok=`${h}-${a}`;rs.textContent=`Confirmer ${h}-${a}`;return}
+    rs.disabled=true;try{await call('admin_prono_result',{p_match:+id,p_hs:h,p_as:a,p_void:false});pnLoad();pnmsg(`Score ${h}-${a} enregistré : les bons pronostics sont payés.`,'ok')}catch(z){rs.disabled=false;pnmsg(pnerr(z),'err')}return}
+  const vd=t.closest('[data-pnvoid]');if(vd){if(vd.dataset.ok!=='1'){vd.dataset.ok='1';vd.textContent='Confirmer : annulé';return}try{await call('admin_prono_result',{p_match:+vd.dataset.pnvoid,p_hs:null,p_as:null,p_void:true});pnLoad();pnmsg('Match annulé : personne ne gagne de points.','ok')}catch(z){pnmsg(pnerr(z),'err')}return}
+});
+async function pnPub(f){
+  const rows=PNR.filter(r=>r.home.trim()||r.away.trim());
+  if(!PNE&&!rows.length){pnmsg('Ajoute au moins un match.','err');return}
+  const a={p_round:PNE,p_title:f.ptitle.value.trim(),p_matches:rows.map(r=>({home:r.home.trim(),away:r.away.trim(),comp:r.comp.trim(),kickoff:r.kickoff?new Date(r.kickoff).toISOString():null}))};
+  const b=$('#pnpub');b.disabled=true;
+  try{await call('admin_prono_save',a);pnmsg(PNE?`Journée mise à jour : ${rows.length} match${rows.length>1?'s':''} ajouté${rows.length>1?'s':''}.`:`Journée « ${a.p_title} » créée : ${rows.length} match${rows.length>1?'s':''}. Les joueurs la voient dans Missions › Jeux.`,'ok');PNE=null;f.ptitle.value='';PNR=[pnRow()];pnRows();pnLoad()}
+  catch(x){pnmsg(pnerr(x),'err')}finally{b.disabled=false}
+}
 /* ---------- équipe de l'année (TOTY) ---------- */
 let TY=[];
 const TYERR={toty_annee:'Année sur 4 chiffres, par exemple 2026.',toty_debut:'Le début doit être dans les 60 prochains jours.',toty_fin:'La fin doit être après le début (et dans le futur), 31 jours au plus après le début.',toty_nombre:'Choisis entre 1 et 23 joueurs.',toty_bonus:'Bonus de +1 à +12.',toty_commencee:'Impossible : l’événement a commencé ou quelqu’un a déjà la carte.',tw_legende:'Les Icônes (Légendes) ne peuvent pas être dans l’équipe de l’année.',carte_inconnue:'Carte introuvable.'};
@@ -405,6 +460,7 @@ document.addEventListener('submit',async e=>{
   else if(f.id==='cf')cSave(f);
   else if(f.id==='twf')twPub(f);
   else if(f.id==='tyf')tyPub(f);
+  else if(f.id==='pnf')pnPub(f);
   else if(f.id==='af'){const dlt=parseInt(f.d.value,10),r=f.r.value.trim();if(!dlt||!r){$('#dm').textContent='Montant et motif obligatoires.';return}
     try{await call('admin_coins',{p_id:cur,p_delta:dlt,p_reason:r});await detail(cur);stats();find($('#q').value.trim());$('#dm').textContent='Ajustement appliqué.';$('#dm').className='msg ok'}catch(x){$('#dm').textContent=err(x);$('#dm').className='msg err'}}
   else if(f.id==='rf'){const np=f.p.value.trim(),r=f.r.value.trim();
@@ -441,7 +497,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{
   const tr=e.target.closest('tr.pick');if(tr)return detail(tr.dataset.id);
-  if(e.target.id==='reload'){stats();find($('#q').value.trim());codes();tyLoad();twLoad();if(cur)detail(cur);if(OC)owners(OC)}
+  if(e.target.id==='reload'){stats();find($('#q').value.trim());codes();pnLoad();tyLoad();twLoad();if(cur)detail(cur);if(OC)owners(OC)}
   if(e.target.id==='out')sb.auth.signOut().then(boot);
 });
 boot();
