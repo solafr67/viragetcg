@@ -93,7 +93,11 @@ Ils sont regroupés dans la fonction `v_cfg` de `supabase-securite.sql` :
 
 **Cadeau du jour.** Série de 7 jours : 100, 150, 200, 250, 300, 400 puis 500 pièces et une carte Épique. Un jour manqué remet la série à 1 (fonction `claim_daily`).
 
-**Booster Légendes.** 7 500 pièces : 4 cartes Rares ou mieux, puis une Épique ou mieux. La dernière carte a 10 % de chances d'être une Icône (35 cartes Mythiques de la ligue Légendes), garantie au 10e booster Légendes sans Icône ; cette Icône garantie est une nouvelle si possible. Les 32 Icônes ajoutées (colonne `excl` de la table `cards`) sortent aussi des boosters Europe et Élite, au taux Mythique normal (0,3 %), mais pas de l'offre du jour ni des cartes offertes. Prix, taux et garantie sont dans `open_pack` (serveur) et `PACKS.icon`, `ICON_P`, `PITY_ICON` (`index.html`) : garde les deux identiques.
+**Taux des boosters (par booster).** La rareté se tire une fois par booster : c'est celle de la meilleure carte (la 5e). Booster Monde (ancien « Europe », 500 pièces) et boosters de championnat : Commune 35 %, Peu commune 35 %, Rare 20 %, Épique 7 %, Légendaire 2,5 %, Mythique 0,5 %. Les 4 autres cartes sont de rareté égale ou inférieure, tirées avec les poids habituels (50/30/13/5/1,7/0,3) limités à cette rareté. Booster Élite : meilleure carte Rare ou mieux (mêmes proportions au-delà). Booster Légendes : meilleure carte Épique ou mieux, les 4 autres Rares ou mieux. Booster TOTY : meilleure carte Épique ou mieux. Garanties inchangées : Épique ou mieux après 9 boosters sans Épique, Mythique au 200e sans Mythique. La carte spéciale éventuelle (TOTY, joueur du mois, semaine) remplace la 4e carte. Réglages : `g_pack_roll` et `g_roll_in` dans `supabase-securite.sql`, `PACKP` dans `index.html`.
+
+**Booster Collection.** 300 pièces : 5 cartes Communes, Peu communes ou Rares (poids 50/30/13), dans les dix championnats, doublons possibles. Pas de carte spéciale, et il ne fait avancer ni ne remet à zéro les garanties.
+
+**Booster Légendes.** 7 500 pièces : 4 cartes Rares ou mieux, puis une Épique ou mieux. La dernière carte a 10 % de chances d'être une Icône (35 cartes Mythiques de la ligue Légendes), garantie au 10e booster Légendes sans Icône ; cette Icône garantie est une nouvelle si possible. Les 32 Icônes ajoutées (colonne `excl` de la table `cards`) sortent aussi des boosters Monde et Élite, au taux Mythique normal (0,3 %), mais pas de l'offre du jour ni des cartes offertes. Prix, taux et garantie sont dans `open_pack` (serveur) et `PACKS.icon`, `ICON_P`, `PITY_ICON` (`index.html`) : garde les deux identiques.
 
 **Garanties des boosters.** Une Épique ou mieux au 10e booster sans Épique. Une Mythique au 200e booster sans Mythique (compteur `pity_leg`, dans `open_pack` et `PITY_LEG` côté `index.html`) ; elle est honorée même dans un booster de championnat.
 
@@ -237,6 +241,8 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - dépenser en parallèle ;
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
+
+Build 39 (taux par booster) : 11 vérifications de plus sur 2 100 boosters ouverts (Collection : raretés, prix, garanties inchangées ; Monde : distribution de la meilleure carte, autres cartes de rareté inférieure, garantie Épique ; Élite et Légendes : minimums).
 
 Build 38 (joueurs du mois) : 21 vérifications de plus (droits, mois et bonus invalides, un joueur par championnat, 10 au plus, mois caché avant son début, cartes à +4 et au moins Épiques, tirage dans les boosters et dans le booster du bon championnat, 3 TOTM acceptés et 4 refusés, plus aucun tirage après la fin).
 
