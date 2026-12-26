@@ -97,7 +97,7 @@ Ils sont regroupés dans la fonction `v_cfg` de `supabase-securite.sql` :
 
 **Garanties des boosters.** Une Épique ou mieux au 10e booster sans Épique. Une Mythique au 200e booster sans Mythique (compteur `pity_leg`, dans `open_pack` et `PITY_LEG` côté `index.html`) ; elle est honorée même dans un booster de championnat.
 
-**Limites d'un onze.** Un onze contient 5 Mythiques au plus et 3 cartes TOTY au plus (`set_squad` et `g_team` côté serveur, via `g_myth_n` et `g_toty_n` ; `MYTH_MAX` et `TOTY_MAX` côté `index.html`). Une carte de l'équipe de la semaine ne compte jamais comme Mythique, même si sa note la classe Mythique (Haaland semaine par exemple) : elle compte comme Légendaire. Les cartes TOTY notées Mythique comptent dans les deux limites.
+**Limites d'un onze.** Deux limites comptées à part : 5 Mythiques au plus (cartes normales seulement) et 3 cartes TOTY au plus (`set_squad` et `g_team` côté serveur, via `g_myth_n` et `g_toty_n` ; `MYTH_MAX` et `TOTY_MAX` côté `index.html`). On peut donc aligner 5 Mythiques et 3 TOTY. Une carte de l'équipe de la semaine ne compte jamais comme Mythique, même si sa note la classe Mythique (Haaland semaine par exemple) : elle compte comme Légendaire. Un même joueur ne peut être aligné qu'une fois, toutes versions confondues (normale, semaine, TOTY : erreur `joueur_en_double`) ; Cristiano Ronaldo Icône et Cristiano Ronaldo Al-Nassr comptent comme le même joueur (`g_pkey` côté serveur, `PSAME` côté `index.html`).
 
 **Enchères.** Onglet Enchères du marché. Le vendeur choisit une mise de départ (mêmes bornes que les ventes) et une durée de 6, 12, 24 ou 48 heures ; la carte est mise de côté. Chaque mise est prélevée tout de suite et rendue dès qu'un joueur surenchérit (au moins +5 %, 10 pièces minimum). Une mise dans les deux dernières minutes prolonge l'enchère de deux minutes. À la fin, le gagnant reçoit la carte et le vendeur la mise moins la taxe ; sans mise, la carte revient au vendeur. Une enchère qui a reçu une mise ne peut plus être retirée. Les mises sont plafonnées au prix maximum des ventes, pour empêcher le transfert de pièces entre comptes. Annonces et enchères partagent la limite `max_listings`. Le règlement se fait à la première visite d'un joueur après la fin (fonction `g_expire`), sans tâche planifiée.
 
@@ -236,7 +236,7 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
 
-Build 36 (limites d'un onze) : 7 vérifications de plus (5 Mythiques + cartes de la semaine Mythiques acceptées, 6e Mythique refusée, 3 TOTY acceptées, 4e refusée, onze enregistré avec 4 TOTY refusé en match).
+Builds 36-37 (limites d'un onze) : 10 vérifications de plus (5 Mythiques + cartes de la semaine Mythiques acceptées, 6e Mythique refusée, 5 Mythiques + 3 TOTY acceptées, 4e TOTY refusée, même joueur en deux versions refusé, CR7 Icône + CR7 Al-Nassr refusé, onze enregistré avec 4 TOTY refusé en match).
 
 Build 35 (mode Draft) : 69 vérifications sur une copie locale (ticket débité, capitaines Épiques ou mieux, 5 propositions du poste exact sans doublon, choix hors liste refusés, un seul draft à la fois, adversaires de plus en plus forts, pas de nul grâce aux tirs au but, récompenses exactes selon les victoires, abandon).
 
