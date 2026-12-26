@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-JTAS6ddcqmFWuWopPek8jTLm5rJ6H13i4BXieiiykYQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-UyJg926cwAwcGvjfk6EiYLXqh+EfOdwvxb4rtjaEnI0=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -135,6 +135,22 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(
       <div id="tylist" style="margin-top:8px"></div>
     </div>
 
+    <div class="panel" style="margin-top:20px" id="totm">
+      <div class="row" style="justify-content:space-between"><h2>Joueurs du mois (TOTM)</h2><span class="sub">Une carte par championnat (10 au plus), au cadre argent et sarcelle, avec un bonus de +1 à +6 (+4 conseillé : plus forte qu’une carte de la semaine, moins forte qu’une TOTY). Elles sortent de tous les boosters jusqu’à la date de fin, puis plus jamais. 3 au plus dans un onze.</span></div>
+      <form id="tmf" class="cf" novalidate>
+        <label>Mois récompensé<input name="month" type="month" autocomplete="off"></label>
+        <label>Début<input name="starts" type="datetime-local"></label>
+        <label>Fin<input name="ends" type="datetime-local"></label>
+        <label>Bonus par défaut<select name="boost"><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="4" selected>+4</option><option value="5">+5</option><option value="6">+6</option></select></label>
+        <div class="wide"><label>Ajouter un joueur<input id="tmq" placeholder="Cherche un joueur : Kane, Yamal…" autocomplete="off"></label><div class="cres" id="tmres"></div></div>
+        <div class="wide tbl"><table id="tmsel"></table></div>
+        <div class="wide row"><button class="btn gold" type="submit" id="tmpub">Enregistrer les joueurs du mois</button><span class="sub" id="tmn">0 joueur (un par championnat, 10 au plus)</span></div>
+      </form>
+      <p class="msg" id="tmm"></p>
+      <p class="sub" id="tminfo"></p>
+      <div id="tmlist" style="margin-top:8px"></div>
+    </div>
+
     <div class="panel" style="margin-top:20px" id="tw">
       <div class="row" style="justify-content:space-between"><h2>Équipe de la semaine</h2><span class="sub">Les joueurs choisis reçoivent une carte spéciale (note + bonus, au moins Épique). Elle sort des boosters jusqu'à la date de fin, puis plus jamais.</span></div>
       <form id="twf" class="cf" novalidate>
@@ -259,7 +275,7 @@ async function boot(){
   let ok=false;try{ok=await call('am_admin')}catch(e){}
   if(!ok){$('#login').hidden=false;$('#app').hidden=true;$('#lm').textContent="Ce compte n'est pas administrateur.";$('#lm').className='msg err';return}
   $('#login').hidden=true;$('#app').hidden=false;
-  stats();find('');reviews();codes();auLoad();pnInit();tyInit();twInit();pushLoad();newsLoad();
+  stats();find('');reviews();codes();auLoad();pnInit();tyInit();tmInit();twInit();pushLoad();newsLoad();
 }
 async function stats(){
   try{
@@ -396,6 +412,56 @@ async function tyPub(f){
     tymsg(`Équipe de l’année ${yr} enregistrée : ${ev?ev.cards.length:items.length} carte${(ev?ev.cards.length:items.length)>1?'s':''}. ${ev&&ev.state==='prevue'?`Elle apparaîtra dans la Boutique le ${dt(ev.starts)}.`:'Les joueurs la voient dans la Boutique.'}`,'ok');TY=[];f.starts.disabled=false;tySel();tyLoad()}
   catch(x){tymsg(tyerr(x),'err')}finally{b.disabled=false}
 }
+/* ---------- joueurs du mois (TOTM) ---------- */
+let TM=[];
+const MOISF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const mlab=m=>{const [y,k]=String(m).split('-');return (MOISF[(+k||1)-1]||'')+' '+y};
+const TMERR={totm_mois:'Mois au format 2027-01.',totm_debut:'Le début doit être dans les 60 prochains jours.',totm_fin:'La fin doit être après le début (et dans le futur), 45 jours au plus après le début.',totm_nombre:'Entre 1 et 10 joueurs par mois.',totm_bonus:'Bonus de +1 à +6.',totm_ligue:'Un seul joueur du mois par championnat.',totm_commence:'Impossible : le mois a commencé ou quelqu’un a déjà la carte.',tw_legende:'Les Icônes (Légendes) ne peuvent pas être joueur du mois.',carte_inconnue:'Carte introuvable.'};
+const tmerr=e=>{const m=(e&&e.message)||'';if(/admin_totm|function|schema cache/i.test(m))return 'Fonction absente du serveur : relance supabase-securite.sql dans le SQL Editor de Supabase.';return TMERR[m]||err(e)};
+const tmmsg=(t,k)=>{$('#tmm').textContent=t;$('#tmm').className='msg'+(k?' '+k:'')};
+function tmInit(){const f=$('#tmf');if(!f)return;const now=new Date(),pm=new Date(now.getFullYear(),now.getMonth()-1,1);
+  f.month.value=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0');
+  const s0=new Date(now.getTime()+5*6e4);f.starts.value=loc(s0);const en=new Date(s0.getFullYear(),s0.getMonth()+1,1,0,0,0,0);
+  if(en-s0<7*864e5)en.setTime(s0.getTime()+30*864e5);f.ends.value=loc(en);tmSel();tmLoad()}
+function tmSel(){
+  $('#tmsel').innerHTML=TM.length?`<tr><th>Joueur</th><th>Championnat</th><th>Note</th><th>Bonus</th><th></th></tr>`+TM.map((c,i)=>`<tr><td>${esc(c.full_name)}<br><span class="sub">${esc(c.club)}</span></td><td>${esc(c.lg||'')}</td><td>${c.ovr} → <b style="color:#8FF3DC">${Math.min(99,c.ovr+c.boost)}</b></td><td><select data-tmb="${i}">${[1,2,3,4,5,6].map(b=>`<option value="${b}"${b===c.boost?' selected':''}>+${b}</option>`).join('')}</select></td><td><button type="button" class="btn" data-tmx="${i}">Retirer</button></td></tr>`).join(''):'<tr><td class="sub">Aucun joueur choisi. Ajoute le joueur du mois de chaque championnat ; tu peux enregistrer plusieurs fois, les joueurs s’ajoutent.</td></tr>';
+  $('#tmn').textContent=`${TM.length} joueur${TM.length>1?'s':''} (un par championnat, 10 au plus)`;
+}
+const TMST={prevue:['Prévu','tag'],live:['En cours','tag ok'],finie:['Terminé','tag']};
+async function tmLoad(){
+  try{const d=await call('admin_totm_list'),l=d.events||[],r=d.rates||{},pc=x=>String(Math.round(x*1000)/10).replace('.',',');
+    $('#tminfo').textContent=`Chances d’un joueur du mois en 4e carte : Légendes ${pc(r.icon)} %, Élite ${pc(r.elite)} %, TOTY ${pc(r.toty)} %, championnat ${pc(r.league)} % (joueur du mois de ce championnat), Europe ${pc(r.std)} %.`;
+    $('#tmlist').innerHTML=l.length?l.map(w=>{const s=TMST[w.state]||TMST.finie;return `<div class="panel" style="margin-top:10px;background:rgba(43,179,160,.08);border-color:rgba(143,243,220,.3)"><div class="row" style="justify-content:space-between"><b>Joueurs du mois de ${esc(mlab(w.month))}</b><span><span class="${s[1]}">${s[0]}</span> ${w.state==='prevue'?`du ${dt(w.starts)} au ${dt(w.ends)}`:w.state==='live'?`jusqu’au ${dt(w.ends)}`:`le ${dt(w.ends)}`}${w.state!=='finie'?` <button class="btn" data-tmedit="${esc(w.month)}">Modifier les dates</button> <button class="btn bad" data-tmend="${esc(w.month)}" data-st="${w.state}">${w.state==='prevue'?'Annuler':'Terminer maintenant'}</button>`:''}</span></div>
+      <div class="tbl"><table><tr><th>Carte</th><th>Championnat</th><th>Note</th><th>Rareté</th><th>Joueurs qui l’ont</th><th></th></tr>${w.cards.map(c=>`<tr><td>${esc(c.name)}<br><span class="sub">${esc(c.club)} · ${esc(c.pos||'')}</span></td><td>${esc(c.lg||'')}</td><td><b>${c.ovr}</b> <span class="sub">(+${c.boost})</span></td><td>${RAR[c.r]}</td><td>${fmt(c.owners)}</td><td>${w.state==='prevue'&&!c.owners?`<button class="btn" data-tmrm="${esc(c.id)}">Retirer</button>`:''}</td></tr>`).join('')}</table></div></div>`}).join('')
+      :'<p class="sub">Aucun joueur du mois pour l’instant.</p>';window.__tm=l}catch(e){$('#tmlist').innerHTML=`<p class="neg">${esc(tmerr(e))}</p>`}
+}
+let tmT=0;
+document.addEventListener('input',e=>{if(e.target.id!=='tmq')return;clearTimeout(tmT);const v=e.target.value.trim();
+  tmT=setTimeout(async()=>{if(v.length<2){$('#tmres').innerHTML='';return}
+    try{const l=(await call('admin_cards',{p_q:v})).filter(c=>c.lg!=='Légendes'&&!c.sp);window.__tmres=l;$('#tmres').innerHTML=l.length?l.map((c,i)=>`<button type="button" data-tmp="${i}">${esc(c.full_name)} · ${esc(c.club)} · ${c.ovr}</button>`).join(''):'<span class="sub">Aucun joueur.</span>'}catch(x){}},250)});
+document.addEventListener('keydown',e=>{if(e.target.id==='tmq'&&e.key==='Enter')e.preventDefault()});
+document.addEventListener('change',e=>{const b=e.target.closest('[data-tmb]');if(b){TM[+b.dataset.tmb].boost=+b.value;tmSel()}});
+document.addEventListener('click',async e=>{const t=e.target;
+  const pk=t.closest('[data-tmp]');if(pk){const c=window.__tmres[+pk.dataset.tmp];if(TM.some(x=>x.id===c.id)){$('#tmq').value='';$('#tmres').innerHTML='';return}
+    const same=TM.findIndex(x=>x.lg===c.lg);if(same>=0){tmmsg(`${TM[same].full_name} remplacé : un seul joueur du mois en ${c.lg}.`,'');TM.splice(same,1)}
+    if(TM.length>=10){tmmsg('10 joueurs au plus.','err');return}
+    TM.push(Object.assign({},c,{boost:+$('#tmf').boost.value}));$('#tmq').value='';$('#tmres').innerHTML='';tmSel();return}
+  const x=t.closest('[data-tmx]');if(x){TM.splice(+x.dataset.tmx,1);tmSel();return}
+  const ed=t.closest('[data-tmedit]');if(ed){const w=(window.__tm||[]).find(v=>v.month===ed.dataset.tmedit);if(!w)return;const f=$('#tmf');f.month.value=w.month;f.starts.value=loc(new Date(w.starts));f.ends.value=loc(new Date(w.ends));f.starts.disabled=w.state!=='prevue';tmmsg(w.state==='prevue'?'Dates chargées dans le formulaire : change-les puis enregistre (sans joueur, seules les dates changent).':'Le mois a commencé : seule la fin peut encore changer. Change-la puis enregistre.','');f.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const rm=t.closest('[data-tmrm]');if(rm){rm.disabled=true;try{await call('admin_totm_remove',{p_card:rm.dataset.tmrm});tmLoad();tmmsg('Joueur retiré.','ok')}catch(z){rm.disabled=false;tmmsg(tmerr(z),'err')}return}
+  const en=t.closest('[data-tmend]');if(en){if(en.dataset.ok!=='1'){en.dataset.ok='1';en.textContent='Confirmer';return}en.disabled=true;try{await call('admin_totm_end',{p_month:en.dataset.tmend});tmLoad();tmmsg(en.dataset.st==='prevue'?'Joueurs du mois annulés : les joueurs ne les verront jamais.':'Joueurs du mois terminés : leurs cartes ne sortent plus des boosters.','ok')}catch(z){tmmsg(tmerr(z),'err')}}
+});
+async function tmPub(f){
+  const mo=f.month.value.trim(),w=(window.__tm||[]).find(v=>v.month===mo);
+  if(!TM.length&&!w){tmmsg('Ajoute au moins un joueur.','err');return}
+  if(TM.length&&w){const taken=TM.filter(c=>w.cards.some(x=>x.lg===c.lg&&x.base!==c.id));if(taken.length){tmmsg(`Déjà un joueur du mois en ${taken.map(c=>c.lg).join(', ')} pour ce mois.`,'err');return}}
+  const items=TM.length?TM.map(c=>({base:c.id,boost:c.boost})):w.cards.map(c=>({base:c.base,boost:c.boost}));
+  const a={p_month:mo,p_starts:f.starts.value&&!f.starts.disabled?new Date(f.starts.value).toISOString():null,p_ends:f.ends.value?new Date(f.ends.value).toISOString():null,p_items:items};
+  const b=$('#tmpub');b.disabled=true;
+  try{const d=await call('admin_totm_publish',a);const ev=(d.events||[]).find(v=>v.month===mo),n=ev?ev.cards.length:items.length;
+    tmmsg(`Joueurs du mois de ${mlab(mo)} enregistrés : ${n} carte${n>1?'s':''}. ${ev&&ev.state==='prevue'?`Ils apparaîtront dans la Boutique le ${dt(ev.starts)}.`:'Les joueurs les voient dans la Boutique.'}`,'ok');TM=[];f.starts.disabled=false;tmSel();tmLoad()}
+  catch(x){tmmsg(tmerr(x),'err')}finally{b.disabled=false}
+}
 /* ---------- équipe de la semaine ---------- */
 let TW=[];
 const TWERR={tw_semaine:'Semaine au format 2026-47.',tw_fin:'La date de fin doit être dans le futur, à 15 jours au plus.',tw_nombre:'Choisis entre 1 et 15 joueurs.',tw_bonus:'Bonus de +1 à +6.',tw_legende:'Les Icônes (Légendes) ne peuvent pas être dans l’équipe de la semaine.',carte_inconnue:'Carte introuvable.'};
@@ -512,6 +578,7 @@ document.addEventListener('submit',async e=>{
   else if(f.id==='cf')cSave(f);
   else if(f.id==='twf')twPub(f);
   else if(f.id==='tyf')tyPub(f);
+  else if(f.id==='tmf')tmPub(f);
   else if(f.id==='pnf')pnPub(f);
   else if(f.id==='af'){const dlt=parseInt(f.d.value,10),r=f.r.value.trim();if(!dlt||!r){$('#dm').textContent='Montant et motif obligatoires.';return}
     try{await call('admin_coins',{p_id:cur,p_delta:dlt,p_reason:r});await detail(cur);stats();find($('#q').value.trim());$('#dm').textContent='Ajustement appliqué.';$('#dm').className='msg ok'}catch(x){$('#dm').textContent=err(x);$('#dm').className='msg err'}}
@@ -537,7 +604,7 @@ function ownersShow(d){
   const c=d.card,v=d.versions||[],l=d.list||[],multi=v.length>1;
   const nOwn=new Set(l.map(x=>x.id)).size,nCop=v.reduce((a,x)=>a+Number(x.copies||0),0);
   $('#om').textContent='';
-  const vtxt=x=>x.sp==='toty'?'Équipe de l’année '+(x.week||'')+' · '+x.ovr:x.sp==='sem'?'Équipe de la semaine '+(x.week||'')+' · '+x.ovr:'Normale';
+  const vtxt=x=>x.sp==='totm'?'Joueur du mois '+(x.week||'')+' · '+x.ovr:x.sp==='toty'?'Équipe de l’année '+(x.week||'')+' · '+x.ovr:x.sp==='sem'?'Équipe de la semaine '+(x.week||'')+' · '+x.ovr:'Normale';
   $('#oout').innerHTML=`<div class="row" style="margin-top:4px"><span class="chip">${esc(c.full_name)} · ${esc(c.club)} · ${c.ovr} · ${RAR[c.r]}<button type="button" id="onone" aria-label="Fermer">✕</button></span></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${fmt(nOwn)}</b><span>Joueurs</span></div><div class="kpi"><b>${fmt(nCop)}</b><span>Exemplaires</span></div>${v.map(x=>`<div class="kpi"><b>${fmt(x.owners)}</b><span>${esc(vtxt(x))} · ${fmt(x.copies)} ex.</span></div>`).join('')}</div>
     ${l.length?`<div class="tbl" style="margin-top:12px"><table><tr><th>Pseudo</th>${multi?'<th>Version</th>':''}<th>Exemplaires</th><th>Niveau</th><th>Dans le onze</th><th>Favorite</th><th>En vente</th></tr>${l.map(x=>`<tr class="pick" data-id="${esc(x.id)}"><td><b>${esc(x.pseudo)}</b>${x.banned?' <span class="tag bad">Suspendu</span>':''}</td>${multi?`<td>${esc(vtxt(x))}</td>`:''}<td>${fmt(x.n)}</td><td>${fmt(x.level)}</td><td>${x.titulaire?'Oui':''}</td><td>${x.favorite?'★':''}</td><td>${x.en_vente?fmt(x.en_vente):''}</td></tr>`).join('')}</table></div>${l.length>=500?'<p class="sub">Seuls les 500 premiers sont affichés.</p>':''}<p class="sub" style="margin-top:6px">Touche un pseudo pour ouvrir sa fiche plus bas.</p>`:'<p class="sub" style="margin-top:12px">Personne ne possède cette carte pour l’instant.</p>'}`;
