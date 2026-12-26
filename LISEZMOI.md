@@ -195,7 +195,7 @@ Par défaut, rien entre 22 h et 8 h (réglable), 15 notifications par jour au pl
 
 **Version des données.** `index.html` contient `const BUILD=…` et le script SQL la même valeur (`v_build`). Si le serveur est plus récent que la page d'un joueur (cache du navigateur, ancienne page encore servie), le jeu se recharge tout seul ; si ça ne suffit pas, un bandeau l'explique. Si c'est le serveur qui est en retard, l'administrateur voit un message lui demandant de relancer `supabase-securite.sql`. D'où la règle : **à chaque livraison, mets le site en ligne et relance le script SQL dans la foulée.**
 
-**Barème de rareté** (d'après la note) : Commun moins de 73, Peu commun 73 à 77, Rare 78 à 81, Épique 82 à 85, Légendaire 86 à 92, Mythique 93 et plus. Répartition actuelle : 1 721 / 1 099 / 526 / 176 / 69 / 37. Le barème est dans `rarOf` (`index.html`) ; le serveur reçoit la rareté de chaque carte par `supabase-securite.sql`.
+**Barème de rareté** (d'après la note) : Commun moins de 73, Peu commun 73 à 77, Rare 78 à 80, Épique 81 à 84, Légendaire 85 à 92, Mythique 93 et plus (depuis le build 41 ; avant : Épique dès 82, Légendaire dès 86). Répartition actuelle : 2 572 / 1 202 / 487 / 247 / 96 / 44. Les cartes spéciales ne descendent jamais sous la rareté de leur carte de base (remise à niveau à chaque relance du SQL). Le barème est dans `rarOf` (`index.html`) et dans `rarOf` de l'outil `newlg/tools/gen.py` qui génère les lignes SQL ; le serveur reçoit la rareté de chaque carte par `supabase-securite.sql`.
 
 **Défis de la semaine.** Le défi « Onze 100 % d'un championnat » oppose désormais un club de ce même championnat (moitié haute), pour rester jouable avec les championnats moins cotés. Le changement s'applique aux défis tirés à partir du lundi suivant la mise à jour.
 
@@ -241,6 +241,8 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - dépenser en parallèle ;
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
+
+Build 41 (barème de rareté : Épique dès 81, Légendaire dès 85 ; 78 cartes passent de Rare à Épique, 27 d'Épique à Légendaire) : 7 vérifications de plus.
 
 Build 40 (7 nouvelles Icônes : Lev Yachine, Cafu, Roberto Carlos, Fabio Cannavaro, Pavel Nedvěd, Ferenc Puskás, Alfredo Di Stéfano ; 42 Icônes, 4 648 cartes) : 4 vérifications de plus (Icônes actives et Mythiques, garantie d'Icône).
 
