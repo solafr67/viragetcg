@@ -221,6 +221,7 @@ Si le jeu devient public, ajoute un moyen de te contacter (une adresse e-mail d�
 - **Mentions légales** : remplies (éditeur Sola, contact viragetcg@gmail.com, hébergeurs, photos Wikimedia). À relire une fois.
 - **E-mails d'inscription (Brevo)** : voir `emails-supabase.md` pour les réglages SMTP et les modèles d'e-mails en français.
 - **Captcha** : voir la section 3. La clé de site se colle dans `index.html` (`const CAPTCHA_SITEKEY='';`) ou tu me la donnes.
+- **Crédits photo à compléter** : Iniesta et Cafu (auteur et licence, sur leur page Wikimedia Commons), Maradona et George Weah (source inconnue). À remplir dans `assets/credits.js` et `credits.html`, ou à remplacer par une photo libre.
 - **Photos** : parcours `credits.html` et signale les erreurs (mauvais joueur, image floue).
 - **Test réel** : deux comptes sur viragetcg.com, une vente, un échange, un match entre joueurs.
 
@@ -241,6 +242,8 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - dépenser en parallèle ;
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
+
+29 décembre 2026 (site seul, pas de SQL) : la cloche des notifications restait sur « Chargement… » dès qu'une notification « Pari gagné » existait ; corrigé, une notification illisible ne bloque plus le panneau, et un message s'affiche si le serveur ne répond pas en 12 secondes. Photos ajoutées pour 7 Icônes : Puskás, Di Stéfano, Yachine, Maradona, Iniesta, Weah, Cafu.
 
 Build 41 (barème de rareté : Épique dès 81, Légendaire dès 85 ; 78 cartes passent de Rare à Épique, 27 d'Épique à Légendaire) : 7 vérifications de plus.
 
