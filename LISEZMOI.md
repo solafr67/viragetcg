@@ -221,7 +221,7 @@ Si le jeu devient public, ajoute un moyen de te contacter (une adresse e-mail d�
 - **Mentions légales** : remplies (éditeur Sola, contact viragetcg@gmail.com, hébergeurs, photos Wikimedia). À relire une fois.
 - **E-mails d'inscription (Brevo)** : voir `emails-supabase.md` pour les réglages SMTP et les modèles d'e-mails en français.
 - **Captcha** : voir la section 3. La clé de site se colle dans `index.html` (`const CAPTCHA_SITEKEY='';`) ou tu me la donnes.
-- **Crédits photo à compléter** : Iniesta et Cafu (auteur et licence, sur leur page Wikimedia Commons), Maradona et George Weah (source inconnue). À remplir dans `assets/credits.js` et `credits.html`, ou à remplacer par une photo libre.
+- **Crédits photo à compléter** : auteur et licence sur leur page Wikimedia Commons pour Iniesta, Cafu, Roberto Carlos, Cannavaro, Casillas, Nedvěd, Militão et Salah ; source inconnue pour Maradona, George Weah, Çalhanoğlu, Musiala (portrait de type officiel de club), Tah, Osimhen et Van Dijk. À remplir dans `assets/credits.js` et `credits.html`, ou à remplacer par une photo libre.
 - **Après un changement de `assets/credits.js`** : change aussi le numéro `?v=` de son appel dans `index.html`, sinon les joueurs gardent l'ancienne liste de photos jusqu'à une heure.
 - **Photos** : parcours `credits.html` et signale les erreurs (mauvais joueur, image floue).
 - **Test réel** : deux comptes sur viragetcg.com, une vente, un échange, un match entre joueurs.
@@ -243,6 +243,8 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - dépenser en parallèle ;
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
+
+29 décembre 2026 (site seul, pas de SQL) : 17 photos ajoutées (Roberto Carlos, Cannavaro, Casillas, Nedvěd, Luis Díaz, Çalhanoğlu, Diogo Costa, Militão, Eze, Musiala, Tah, Bellingham, Salah, Leão, Rúben Neves, Osimhen, Van Dijk).
 
 29 décembre 2026 (site seul, pas de SQL) : la cloche des notifications restait sur « Chargement… » dès qu'une notification « Pari gagné » existait ; corrigé, une notification illisible ne bloque plus le panneau, et un message s'affiche si le serveur ne répond pas en 12 secondes. Photos ajoutées pour 7 Icônes : Puskás, Di Stéfano, Yachine, Maradona, Iniesta, Weah, Cafu.
 
