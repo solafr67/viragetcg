@@ -107,7 +107,7 @@ Ils sont regroupés dans la fonction `v_cfg` de `supabase-securite.sql` :
 
 **Missions (bouton Missions).** Cinq onglets (Parcours et Défis d'équipe : voir plus bas). *Quotidiennes* : les 4 missions du jour. *Hebdomadaires* (remises à zéro le lundi) : 30 boosters (1 500), 40 nouvelles cartes (1 500), 12 victoires (2 000), 3 victoires contre des joueurs (1 500), 3 Épiques ou mieux (1 500). *Succès* (une seule fois, par paliers) : cartes différentes, niveau, matchs gagnés, boosters ouverts, Mythiques, albums, victoires contre des joueurs, et « Ta voix compte » (1 000 pièces pour avoir publié un avis, une seule fois ; un avis masqué par la modération ne compte pas) ; environ 121 000 pièces au total. Barèmes dans `claim_goal` et `v_ach` (serveur), `WEEK` et `ACH` (`index.html`) : garde-les identiques.
 
-**Gros tirages.** Chaque Légendaire ou Mythique tirée est enregistrée (table `big_pulls`, 14 jours) et affichée à tous les joueurs dans la boutique, avec le pseudo. Le fil se met à jour à chaque point de synchronisation (environ une minute).
+**Gros tirages.** Chaque Mythique, carte TOTY ou joueur du mois (TOTM) tiré est enregistré (table `big_pulls`, 14 jours) et affiché à tous les joueurs dans la boutique, avec le pseudo ; les TOTY et TOTM ont leur propre couleur et leur badge. Règle dans `g_big` (serveur) et `isBig` (`index.html`). Le fil se met à jour à chaque point de synchronisation (environ une minute).
 
 **Avis des joueurs.** Un avis par joueur (1 à 5 étoiles, 10 à 280 caractères, niveau 2 requis, liens refusés), affiché en bandeau sur la page d'inscription et en bas de la boutique. Modération : page d'administration, rubrique « Avis des joueurs », bouton Masquer.
 
@@ -243,6 +243,8 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - dépenser en parallèle ;
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
+
+Build 42 (gros tirages : Mythiques, TOTY et TOTM seulement) : 7 vérifications de plus sur 600 boosters ouverts (toutes les Mythiques, TOTY et TOTM enregistrées, aucune Légendaire, anciennes lignes Légendaires effacées à la relance du SQL).
 
 29 décembre 2026 (site seul, pas de SQL) : 17 photos ajoutées (Roberto Carlos, Cannavaro, Casillas, Nedvěd, Luis Díaz, Çalhanoğlu, Diogo Costa, Militão, Eze, Musiala, Tah, Bellingham, Salah, Leão, Rúben Neves, Osimhen, Van Dijk).
 
