@@ -222,6 +222,7 @@ Si le jeu devient public, ajoute un moyen de te contacter (une adresse e-mail d�
 - **E-mails d'inscription (Brevo)** : voir `emails-supabase.md` pour les réglages SMTP et les modèles d'e-mails en français.
 - **Captcha** : voir la section 3. La clé de site se colle dans `index.html` (`const CAPTCHA_SITEKEY='';`) ou tu me la donnes.
 - **Crédits photo à compléter** : Iniesta et Cafu (auteur et licence, sur leur page Wikimedia Commons), Maradona et George Weah (source inconnue). À remplir dans `assets/credits.js` et `credits.html`, ou à remplacer par une photo libre.
+- **Après un changement de `assets/credits.js`** : change aussi le numéro `?v=` de son appel dans `index.html`, sinon les joueurs gardent l'ancienne liste de photos jusqu'à une heure.
 - **Photos** : parcours `credits.html` et signale les erreurs (mauvais joueur, image floue).
 - **Test réel** : deux comptes sur viragetcg.com, une vente, un échange, un match entre joueurs.
 
