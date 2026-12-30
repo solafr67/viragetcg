@@ -229,7 +229,7 @@ Si le jeu devient public, ajoute un moyen de te contacter (une adresse e-mail d�
 - **Mentions légales** : remplies (éditeur Sola, contact viragetcg@gmail.com, hébergeurs, photos Wikimedia). À relire une fois.
 - **E-mails d'inscription (Brevo)** : voir `emails-supabase.md` pour les réglages SMTP et les modèles d'e-mails en français.
 - **Captcha** : voir la section 3. La clé de site se colle dans `index.html` (`const CAPTCHA_SITEKEY='';`) ou tu me la donnes.
-- **Crédits photo à compléter** : auteur et licence sur leur page Wikimedia Commons pour Iniesta, Cafu, Roberto Carlos, Cannavaro, Casillas, Nedvěd, Militão et Salah ; source inconnue pour Maradona, George Weah, Çalhanoğlu, Musiala (portrait de type officiel de club), Tah, Osimhen et Van Dijk. À remplir dans `assets/credits.js` et `credits.html`, ou à remplacer par une photo libre.
+- **Crédits photo à compléter** : auteur et licence sur leur page Wikimedia Commons pour Iniesta, Cafu, Roberto Carlos, Cannavaro, Casillas, Nedvěd, Militão et Salah ; source inconnue pour Maradona, George Weah, Çalhanoğlu, Musiala (portrait de type officiel de club), Tah, Osimhen, Van Dijk, et Ementa, Lepaul, Van Bergen, Orban, Pavlidis (portraits de type officiel de club). Toney : auteur déduit de la série de photos du même match, à vérifier. À remplir dans `assets/credits.js` et `credits.html`, ou à remplacer par une photo libre.
 - **Après un changement de `assets/credits.js`** : change aussi le numéro `?v=` de son appel dans `index.html`, sinon les joueurs gardent l'ancienne liste de photos jusqu'à une heure.
 - **Photos** : parcours `credits.html` et signale les erreurs (mauvais joueur, image floue).
 - **Test réel** : deux comptes sur viragetcg.com, une vente, un échange, un match entre joueurs.
@@ -261,6 +261,8 @@ Build 44 (bandeau : pronostics et annonce libre) : 22 vérifications de plus (dr
 Build 43 (boutique en onglets, pack du jour) : 14 vérifications de plus (rotation des championnats sur 400 jours, un seul pack par jour, version payante et ×5 refusées, garanties et stock inchangés, 400 packs ouverts dans les 10 championnats : toujours une Épique ou mieux, jamais une carte d'un autre championnat).
 
 Build 42 (gros tirages : Mythiques, TOTY et TOTM seulement) : 7 vérifications de plus sur 600 boosters ouverts (toutes les Mythiques, TOTY et TOTM enregistrées, aucune Légendaire, anciennes lignes Légendaires effacées à la relance du SQL).
+
+30 décembre 2026 (site seul, pas de SQL) : 6 photos ajoutées pour la TOTM de décembre (Ementa, Lepaul, Van Bergen, Orban, Toney, Pavlidis).
 
 29 décembre 2026 (site seul, pas de SQL) : 17 photos ajoutées (Roberto Carlos, Cannavaro, Casillas, Nedvěd, Luis Díaz, Çalhanoğlu, Diogo Costa, Militão, Eze, Musiala, Tah, Bellingham, Salah, Leão, Rúben Neves, Osimhen, Van Dijk).
 
