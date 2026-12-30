@@ -95,6 +95,10 @@ Ils sont regroupés dans la fonction `v_cfg` de `supabase-securite.sql` :
 
 **Taux des boosters (par booster).** La rareté se tire une fois par booster : c'est celle de la meilleure carte (la 5e). Booster Monde (ancien « Europe », 500 pièces) et boosters de championnat : Commune 35 %, Peu commune 35 %, Rare 20 %, Épique 7 %, Légendaire 2,5 %, Mythique 0,5 %. Les 4 autres cartes sont de rareté égale ou inférieure, tirées avec les poids habituels (50/30/13/5/1,7/0,3) limités à cette rareté. Booster Élite : meilleure carte Rare ou mieux (mêmes proportions au-delà). Booster Légendes : meilleure carte Épique ou mieux, les 4 autres Rares ou mieux. Booster TOTY : meilleure carte Épique ou mieux. Garanties inchangées : Épique ou mieux après 9 boosters sans Épique, Mythique au 200e sans Mythique. La carte spéciale éventuelle (TOTY, joueur du mois, semaine) remplace la 4e carte. Réglages : `g_pack_roll` et `g_roll_in` dans `supabase-securite.sql`, `PACKP` dans `index.html`.
 
+**Boutique.** Les boosters sont rangés en onglets : *Gratuits* (pack du jour et stock de boosters Monde gratuits, avec une pastille), *Événements* (équipe de l'année, joueurs du mois, équipe de la semaine ; visible seulement quand il y en a un), *Championnats* (les 10 boosters à 750 pièces) et *Classiques* (Collection, Monde, Élite, Légendes). Fonction `boDraw` dans `index.html`, dessin des boosters dans `packHTML`.
+
+**Pack du jour.** Un booster gratuit par joueur et par jour, dans un championnat qui change à minuit (heure de Paris) : le même pour tous, tiré au hasard, les 10 championnats passent avant qu'un ne revienne, jamais deux jours de suite le même. 5 cartes de ce championnat, dont une Épique ou mieux garantie (Épique 85 %, Légendaire 14 %, Mythique 1 % ; si le championnat n'a pas de carte de cette rareté, celle du dessous sort). Il n'utilise pas le stock gratuit et ne change pas les garanties ; les cartes spéciales peuvent y sortir comme dans un booster de championnat. Un pack non ouvert est perdu à minuit. Fonctions `g_day_league`, `g_day_roll`, `g_day_state`, colonne `players.dayp`.
+
 **Booster Collection.** 300 pièces : 5 cartes Communes, Peu communes ou Rares (poids 50/30/13), dans les dix championnats, doublons possibles. Pas de carte spéciale, et il ne fait avancer ni ne remet à zéro les garanties.
 
 **Booster Légendes.** 7 500 pièces : 4 cartes Rares ou mieux, puis une Épique ou mieux. La dernière carte a 10 % de chances d'être une Icône (42 cartes Mythiques de la ligue Légendes), garantie au 10e booster Légendes sans Icône ; cette Icône garantie est une nouvelle si possible. Les 39 Icônes ajoutées (colonne `excl` de la table `cards`) sortent aussi des boosters Monde et Élite, au taux Mythique normal (0,3 %), mais pas de l'offre du jour ni des cartes offertes. Prix, taux et garantie sont dans `open_pack` (serveur) et `PACKS.icon`, `ICON_P`, `PITY_ICON` (`index.html`) : garde les deux identiques.
@@ -243,6 +247,8 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - dépenser en parallèle ;
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
+
+Build 43 (boutique en onglets, pack du jour) : 14 vérifications de plus (rotation des championnats sur 400 jours, un seul pack par jour, version payante et ×5 refusées, garanties et stock inchangés, 400 packs ouverts dans les 10 championnats : toujours une Épique ou mieux, jamais une carte d'un autre championnat).
 
 Build 42 (gros tirages : Mythiques, TOTY et TOTM seulement) : 7 vérifications de plus sur 600 boosters ouverts (toutes les Mythiques, TOTY et TOTM enregistrées, aucune Légendaire, anciennes lignes Légendaires effacées à la relance du SQL).
 
