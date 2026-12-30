@@ -97,6 +97,8 @@ Ils sont regroupés dans la fonction `v_cfg` de `supabase-securite.sql` :
 
 **Boutique.** Les boosters sont rangés en onglets : *Gratuits* (pack du jour et stock de boosters Monde gratuits, avec une pastille), *Événements* (équipe de l'année, joueurs du mois, équipe de la semaine ; visible seulement quand il y en a un), *Championnats* (les 10 boosters à 750 pièces) et *Classiques* (Collection, Monde, Élite, Légendes). Fonction `boDraw` dans `index.html`, dessin des boosters dans `packHTML`.
 
+**Bandeau « à la une ».** En haut de la boutique, un bandeau défile toutes les 7 secondes (`HE_MS` dans `index.html`) : équipe de l'année, pack du jour (tant qu'il n'est pas ouvert), équipe de la semaine, joueurs du mois. Chaque diapo n'apparaît que si l'événement est en cours ; sans rien à montrer, le bandeau disparaît. Il s'arrête au survol, au clavier et pendant l'ouverture d'un booster ; on peut glisser au doigt ou toucher les traits. Diapos dans `heSlides`.
+
 **Pack du jour.** Un booster gratuit par joueur et par jour, dans un championnat qui change à minuit (heure de Paris) : le même pour tous, tiré au hasard, les 10 championnats passent avant qu'un ne revienne, jamais deux jours de suite le même. 5 cartes de ce championnat, dont une Épique ou mieux garantie (Épique 85 %, Légendaire 14 %, Mythique 1 % ; si le championnat n'a pas de carte de cette rareté, celle du dessous sort). Il n'utilise pas le stock gratuit et ne change pas les garanties ; les cartes spéciales peuvent y sortir comme dans un booster de championnat. Un pack non ouvert est perdu à minuit. Fonctions `g_day_league`, `g_day_roll`, `g_day_state`, colonne `players.dayp`.
 
 **Booster Collection.** 300 pièces : 5 cartes Communes, Peu communes ou Rares (poids 50/30/13), dans les dix championnats, doublons possibles. Pas de carte spéciale, et il ne fait avancer ni ne remet à zéro les garanties.
@@ -247,6 +249,8 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - dépenser en parallèle ;
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
+
+30 décembre 2026 (site seul, pas de SQL) : bandeau défilant en haut de la boutique.
 
 Build 43 (boutique en onglets, pack du jour) : 14 vérifications de plus (rotation des championnats sur 400 jours, un seul pack par jour, version payante et ×5 refusées, garanties et stock inchangés, 400 packs ouverts dans les 10 championnats : toujours une Épique ou mieux, jamais une carte d'un autre championnat).
 
