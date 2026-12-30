@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Q+8fEbKS2/54RYbp+ok5sZvsf1wm45FtuZdCCC6otiE=' 'sha256-vhsqTyP4M1u0kCFjwCHj5qudJD9taB630hETIShHg5o=' 'sha256-nlK5VxFPOgESCaL+dxfe9fRgDOnjzx1XJLLKPaAvtII=' 'sha256-J/ZnQ7z9ioJ2er90ceQzPId4bT+xOHFqcyg23v6NfhU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Q+8fEbKS2/54RYbp+ok5sZvsf1wm45FtuZdCCC6otiE=' 'sha256-ONBDEJoaYzHJ4cNXvebYiwchqQnsYRl429yg7hHQMf4=' 'sha256-nlK5VxFPOgESCaL+dxfe9fRgDOnjzx1XJLLKPaAvtII=' 'sha256-J/ZnQ7z9ioJ2er90ceQzPId4bT+xOHFqcyg23v6NfhU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Virage TCG · Jeu de cartes à collectionner de football gratuit</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Outfit:wght@400;500;600;700&display=swap">
@@ -316,11 +316,12 @@ main{max-width:1240px;margin:0 auto;padding-block:24px 48px;padding-left:max(16p
 .offer:hover .pack{transform:translateY(-6px) rotate(-2deg)}
 .pack::before,.pack::after{content:"";position:absolute;left:0;right:0;height:7%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 3px,rgba(0,0,0,.3) 3px 6px)}
 .pack::before{top:0}.pack::after{bottom:0}
-.pack .p-sheen{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 47%,transparent 58%);background-size:260% 100%;animation:sweep 3.8s ease-in-out infinite}
+@keyframes pkSheen{0%{transform:translateX(-105%)}62%,100%{transform:translateX(105%)}}
+.pack .p-sheen{position:absolute;inset:0;background:linear-gradient(110deg,transparent 28%,rgba(255,255,255,.38) 50%,transparent 72%);animation:pkSheen 4.4s ease-in-out infinite}
 .pack .p-t{font-family:var(--disp);font-weight:900;font-size:calc(var(--pw)*.3);line-height:.82;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.35);position:relative}
 .pack .p-s{font-weight:700;letter-spacing:.06em;font-size:calc(var(--pw)*.062);position:relative;opacity:.92;text-align:center}
 .pack .p-b{position:absolute;top:10.5%;left:0;right:0;text-align:center;font-family:var(--disp);font-weight:900;font-size:calc(var(--pw)*.07);letter-spacing:.34em;text-indent:.34em;opacity:.85}
-.pack .p-pt{position:absolute;inset:7% 0;opacity:.5;mix-blend-mode:soft-light;pointer-events:none}
+.pack .p-pt{position:absolute;inset:7% 0;opacity:.14;pointer-events:none}
 .pack:has(.p-m){justify-content:flex-start;padding-top:calc(var(--pw)*.3)}
 .pack .p-m{position:relative;width:44%;flex:none;aspect-ratio:1;border-radius:50%;margin-bottom:3%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#1B2540,#070B16 75%);box-shadow:0 0 0 calc(var(--pw)*.014) rgba(255,255,255,.85),0 0 0 calc(var(--pw)*.03) rgba(0,0,0,.35),0 calc(var(--pw)*.04) calc(var(--pw)*.09) rgba(0,0,0,.45);overflow:hidden}
 .pack .p-m svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -852,10 +853,20 @@ button,a,[role=button],.card,select,label{-webkit-tap-highlight-color:transparen
 .bo-it .bo-n{font-size:12.5px;color:var(--mute);min-height:1.4em}
 .bo-it.off .pack{filter:saturate(.45) brightness(.6)}
 .duo .bo-it{padding:20px 16px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
-.duo .bo-it.on{border-color:rgba(245,196,81,.55);box-shadow:0 0 28px rgba(245,196,81,.12)}
+.duo .bo-it.on:not(#bo-std){border-color:rgba(245,196,81,.55);box-shadow:0 0 28px rgba(245,196,81,.12)}
 .duo .bo-it h3{font-size:25px}.duo .bo-it .btn{max-width:none}.duo .pips{width:100%;margin-top:6px}
 #bo-ev{margin-top:20px}
-@media(hover:hover){.bo-it:hover .pack,.bo-it .pack:focus-visible{transform:rotateY(0) translateY(-6px) scale(1.04)}.bo-it:hover::before{opacity:.6}
+/* boosters vivants : flottement (translate/rotate) indépendant du survol (transform) */
+@keyframes boFloat{0%,100%{translate:0 0;rotate:y -5deg}50%{translate:0 -9px;rotate:y 9deg}}
+@keyframes boPop{0%,86%,100%{scale:1}90%{scale:1.055}93%{scale:.985}96%{scale:1.025}}
+@keyframes boHalo{0%,100%{opacity:.26}50%{opacity:.55}}
+.bo-it{--d:0s}.bo-it:nth-child(2){--d:-1.7s}.bo-it:nth-child(3){--d:-3.1s}.bo-it:nth-child(4){--d:-.9s}.bo-it:nth-child(5){--d:-2.4s}.bo-it:nth-child(6){--d:-3.8s}.bo-it:nth-child(7){--d:-1.3s}.bo-it:nth-child(8){--d:-4.3s}.bo-it:nth-child(9){--d:-2s}.bo-it:nth-child(10){--d:-3.4s}
+.bo-it .pack{animation:boFloat 5.2s ease-in-out var(--d) infinite}.bo-it .p-sheen{animation-delay:var(--d)}
+.bo-it.on .pack{animation:boFloat 5.2s ease-in-out var(--d) infinite,boPop 6s ease-in-out calc(var(--d) - 2s) infinite}.bo-it.on::before{animation:boHalo 3s ease-in-out infinite}
+.bo-it.off .pack,.bo-it.off .p-sheen{animation:none}
+.he-i.on .he-a .pack{animation:boFloat 5.2s ease-in-out infinite}.he-a{perspective:900px}
+@media(prefers-reduced-motion:reduce){.bo-it .pack,.bo-it::before,.he-a .pack{animation:none!important}}
+@media(hover:hover){.bo-it:hover .pack{animation-play-state:paused!important}.bo-it:hover .pack,.bo-it .pack:focus-visible{transform:rotateY(0) translateY(-6px) scale(1.04)}.bo-it:hover::before{opacity:.6}
 .bo-g:not(.duo):has(.bo-it:hover) .bo-it:not(:hover) .pack{filter:brightness(.62)}}
 @media(max-width:640px){.bo-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:auto;width:100%;overflow-x:auto;scrollbar-width:none}.bo-tabs button{justify-content:center;gap:4px;padding:10px 5px;font-size:12px;white-space:nowrap}.shop h1{font-size:min(28px,7.4vw)}.bo-hd{gap:10px}.bo-hd .bo-tabs button{padding:10px 5px;font-size:12px}.duo .bo-it p:not(.bo-n){font-size:12px}
 .bo-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}.bo-g.duo{gap:10px}.bo-it .pack{--pw:min(140px,37vw);transform:none}.duo .bo-it{padding:14px 10px}.duo .bo-it h3,.bo-it h3{font-size:19px}.bo-it p{font-size:12.5px}.bo-it .btn{font-size:14px;min-height:44px}}
@@ -6321,7 +6332,7 @@ function boDraw(){
   if(BOT==='free'){
     h='<div class="bo-g duo">';
     if(d)h+=`<article class="bo-it ${d.done?'off':'on'}" style="--halo:${LGP[d.lg][3]}">${boPack('jour','pack du jour')}<h3>Pack du jour</h3><p>5 cartes de <span>${d.lg}</span>, dont une Épique ou mieux garantie.</p><p class="bo-n num" id="jour-txt"></p><button type="button" class="btn gold" data-act="pk" data-k="jour" id="buy-jour"${d.done?' disabled':''}>${d.done?'Déjà ouvert':'Gratuit · Ouvrir'}</button></article>`;
-    h+=`<article class="bo-it" id="bo-std" style="--halo:#0EA5E9">${boPack('std','Booster Monde')}<h3>Booster Monde</h3><p>5 cartes des dix championnats. 1 gratuit toutes les 10 minutes.</p><div class="pips" id="pips"></div><p id="free-txt" class="bo-n num"></p><button type="button" class="btn gold" data-act="pk" data-k="std" id="buy-free">Booster gratuit</button></article></div>`;
+    h+=`<article class="bo-it${S.free.n>0?' on':''}" id="bo-std" style="--halo:#0EA5E9">${boPack('std','Booster Monde')}<h3>Booster Monde</h3><p>5 cartes des dix championnats. 1 gratuit toutes les 10 minutes.</p><div class="pips" id="pips"></div><p id="free-txt" class="bo-n num"></p><button type="button" class="btn gold" data-act="pk" data-k="std" id="buy-free">Booster gratuit</button></article></div>`;
   }else if(BOT==='lg'){
     h='<p class="bo-sub">5 cartes tirées uniquement dans le championnat choisi. Pratique pour finir un album.</p><div class="bo-g five">'+Object.keys(LGP).map(l=>boIt(LGP[l][0],l,LGP[l][1],'',LGP[l][3])).join('')+'</div>';
   }else if(BOT==='cl'){

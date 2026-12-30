@@ -252,6 +252,8 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
 
+30 décembre 2026 (site seul, pas de SQL) : boosters animés dans la boutique (flottement décalé, reflet, rebond sur les boosters gratuits ; `boFloat`, `boPop`, `pkSheen`). Coupé si l'appareil demande moins d'animations.
+
 Build 44 (bandeau : pronostics et annonce libre) : 22 vérifications de plus (droits admin, textes, couleurs et liens invalides refusés, une seule annonce en ligne, modification, retrait, choix de l'affiche, annonces gardées à la relance).
 
 30 décembre 2026 (site seul, pas de SQL) : bandeau défilant en haut de la boutique.
