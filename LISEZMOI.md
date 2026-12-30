@@ -97,7 +97,9 @@ Ils sont regroupés dans la fonction `v_cfg` de `supabase-securite.sql` :
 
 **Boutique.** Les boosters sont rangés en onglets : *Gratuits* (pack du jour et stock de boosters Monde gratuits, avec une pastille), *Événements* (équipe de l'année, joueurs du mois, équipe de la semaine ; visible seulement quand il y en a un), *Championnats* (les 10 boosters à 750 pièces) et *Classiques* (Collection, Monde, Élite, Légendes). Fonction `boDraw` dans `index.html`, dessin des boosters dans `packHTML`.
 
-**Bandeau « à la une ».** En haut de la boutique, un bandeau défile toutes les 7 secondes (`HE_MS` dans `index.html`) : équipe de l'année, pack du jour (tant qu'il n'est pas ouvert), équipe de la semaine, joueurs du mois. Chaque diapo n'apparaît que si l'événement est en cours ; sans rien à montrer, le bandeau disparaît. Il s'arrête au survol, au clavier et pendant l'ouverture d'un booster ; on peut glisser au doigt ou toucher les traits. Diapos dans `heSlides`.
+**Bandeau « à la une ».** En haut de la boutique, un bandeau défile toutes les 7 secondes (`HE_MS` dans `index.html`) : annonce libre, équipe de l'année, pack du jour (tant qu'il n'est pas ouvert), pronostics (tant qu'il reste des matchs à pronostiquer), équipe de la semaine, joueurs du mois. Chaque diapo n'apparaît que si l'événement est en cours ; sans rien à montrer, le bandeau disparaît. Il s'arrête au survol, au clavier et pendant l'ouverture d'un booster ; on peut glisser au doigt ou toucher les traits. Diapos dans `heSlides`. La diapo Pronostics montre la plus belle affiche des 7 prochains jours que le joueur n'a pas encore pronostiquée (d'abord les matchs avec cotes, puis la force des deux clubs, bonus Ligue des champions) : `g_prono_top`.
+
+**Annonce du bandeau.** Dans `admin.html`, panneau « Annonce du bandeau » : titre (50 caractères), texte (140), petit titre, emoji, couleur (or, bleu, vert, rouge, violet), bouton facultatif (écran du jeu, code cadeau prérempli ou lien https), début et fin facultatifs, version anglaise facultative, aperçu en direct. Une seule annonce en ligne à la fois : en publier une remplace la précédente. On peut modifier, retirer ou remettre. Les joueurs la voient à leur prochaine ouverture du jeu ; elle revient à chaque visite (le pop-up « Quoi de neuf ? », lui, ne s'affiche qu'une fois). Table `site_banner`, fonctions `admin_banner_list`, `admin_banner_save`, `admin_banner_active`, `g_une`.
 
 **Pack du jour.** Un booster gratuit par joueur et par jour, dans un championnat qui change à minuit (heure de Paris) : le même pour tous, tiré au hasard, les 10 championnats passent avant qu'un ne revienne, jamais deux jours de suite le même. 5 cartes de ce championnat, dont une Épique ou mieux garantie (Épique 85 %, Légendaire 14 %, Mythique 1 % ; si le championnat n'a pas de carte de cette rareté, celle du dessous sort). Il n'utilise pas le stock gratuit et ne change pas les garanties ; les cartes spéciales peuvent y sortir comme dans un booster de championnat. Un pack non ouvert est perdu à minuit. Fonctions `g_day_league`, `g_day_roll`, `g_day_state`, colonne `players.dayp`.
 
@@ -249,6 +251,8 @@ Le serveur a été testé sur une copie locale de PostgreSQL avec 101 vérificat
 - dépenser en parallèle ;
 - accepter un échange sans posséder la carte ;
 - utiliser les fonctions d'administration sans en avoir le droit.
+
+Build 44 (bandeau : pronostics et annonce libre) : 22 vérifications de plus (droits admin, textes, couleurs et liens invalides refusés, une seule annonce en ligne, modification, retrait, choix de l'affiche, annonces gardées à la relance).
 
 30 décembre 2026 (site seul, pas de SQL) : bandeau défilant en haut de la boutique.
 

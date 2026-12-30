@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-UyJg926cwAwcGvjfk6EiYLXqh+EfOdwvxb4rtjaEnI0=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-jZERDVPHtTu4xC3WoV7v/s7THD3OzLEOpBSWVv8FRK0=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -45,6 +45,7 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:rgba(255,255,255,.04)}tr.on t
 .pkey{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}.pkey input{font-family:ui-monospace,monospace;font-size:12px}
 @media(max-width:640px){.pkey{grid-template-columns:1fr}}
 .cf textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;color:inherit;padding:9px 10px}
+.bprv{--h:#F5C451;--g1:rgba(183,121,31,.5);--g2:#2A1D06;margin-top:6px;border:1px solid var(--line);border-radius:18px;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;background:radial-gradient(70% 130% at 82% 30%,var(--g1),transparent 70%),linear-gradient(110deg,#080D1B 20%,var(--g2))}.bprv small{color:var(--h);letter-spacing:.12em;text-transform:uppercase;font-weight:700;font-size:12px}.bprv h3{font-size:30px;line-height:1;text-transform:uppercase;margin:6px 0 8px;overflow-wrap:anywhere}.bprv p{margin:0;color:#C3CDE4;overflow-wrap:anywhere}.bprv .btn{display:inline-block;margin-top:14px;pointer-events:none}.bprv i{font-style:normal;display:grid;place-items:center;width:110px;height:110px;border-radius:50%;font-size:56px;box-shadow:0 0 0 3px var(--h);background:rgba(0,0,0,.25);overflow:hidden;white-space:nowrap}@media(max-width:560px){.bprv i{width:72px;height:72px;font-size:36px}.bprv h3{font-size:22px}}
 .nprv{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:14px;max-width:560px}.nprv h3{margin:0 0 10px}.nprv ul{margin:0;padding-left:0;list-style:none;display:grid;gap:8px}.nprv li{background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}
 .msg{font-size:13px;color:var(--mute);min-height:18px}.msg.err{color:#FF9AA5}.msg.ok{color:var(--ok)}
 .sub{color:var(--mute);font-size:13px}
@@ -165,6 +166,29 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(
       <div id="twlist" style="margin-top:8px"></div>
     </div>
 
+    <div class="panel" style="margin-top:20px" id="banner">
+      <div class="row" style="justify-content:space-between"><h2>Annonce du bandeau</h2><span class="sub">Première diapo du bandeau défilant de la boutique. Une seule annonce en ligne à la fois : en publier une nouvelle remplace la précédente.</span></div>
+      <div class="tbl" style="margin-top:12px"><table id="blist"></table></div>
+      <form id="anf" class="cf" novalidate>
+        <label class="wide">Titre (50 caractères au plus)<input name="title" maxlength="50" placeholder="Rejoins le Discord"></label>
+        <label class="wide">Texte (140 au plus)<input name="body" maxlength="140" placeholder="Échanges entre joueurs, annonces et codes cadeaux."></label>
+        <label>Petit titre au-dessus<input name="label" maxlength="30" placeholder="Annonce"></label>
+        <label>Emoji<input name="icon" maxlength="16" placeholder="📣"></label>
+        <label>Couleur<select name="color"><option value="or">Or</option><option value="bleu">Bleu</option><option value="vert">Vert</option><option value="rouge">Rouge</option><option value="violet">Violet</option></select></label>
+        <label>Bouton (facultatif)<input name="cta" maxlength="28" placeholder="Rejoindre"></label>
+        <label>Le bouton ouvre<select name="go"><option value="#jeux">Jeux et pronostics</option><option value="#missions">Missions</option><option value="#marche">Marché</option><option value="#match">Matchs</option><option value="#collection">Collection</option><option value="#effectif">Effectif</option><option value="#profil">Profil</option><option value="code">Un code cadeau…</option><option value="url">Un lien internet…</option></select></label>
+        <label id="bfu" hidden><span id="bful">Adresse (https://…)</span><input name="url" maxlength="300"></label>
+        <label>Début (vide = tout de suite)<input name="starts" type="datetime-local"></label>
+        <label>Fin (vide = jusqu'à ce que tu la retires)<input name="ends" type="datetime-local"></label>
+        <details class="wide"><summary class="sub">Version anglaise (facultative : sinon le texte français est montré)</summary>
+          <div class="cf" style="margin-top:6px"><label class="wide">Title<input name="title_en" maxlength="50"></label><label class="wide">Text<input name="body_en" maxlength="140"></label><label>Small title<input name="label_en" maxlength="30" placeholder="Announcement"></label><label>Button<input name="cta_en" maxlength="28"></label></div>
+        </details>
+        <div class="wide"><span class="sub">Aperçu</span><div class="bprv" id="bprv"></div></div>
+        <div class="wide row"><button class="btn gold" type="submit" id="bgo">Publier l'annonce</button><button class="btn" type="button" id="bnew" hidden>Annuler la modification</button></div>
+      </form>
+      <p class="msg" id="bm"></p>
+    </div>
+
     <div class="panel" style="margin-top:20px" id="news">
       <div class="row" style="justify-content:space-between"><h2>Pop-up « Quoi de neuf ? »</h2><span class="sub">Affiché une seule fois à la connexion, aux joueurs inscrits avant sa publication. Publier un nouveau pop-up remplace le précédent.</span></div>
       <div class="tbl" style="margin-top:12px"><table id="nlist"></table></div>
@@ -275,7 +299,7 @@ async function boot(){
   let ok=false;try{ok=await call('am_admin')}catch(e){}
   if(!ok){$('#login').hidden=false;$('#app').hidden=true;$('#lm').textContent="Ce compte n'est pas administrateur.";$('#lm').className='msg err';return}
   $('#login').hidden=true;$('#app').hidden=false;
-  stats();find('');reviews();codes();auLoad();pnInit();tyInit();tmInit();twInit();pushLoad();newsLoad();
+  stats();find('');reviews();codes();auLoad();pnInit();tyInit();tmInit();twInit();pushLoad();newsLoad();banLoad();
 }
 async function stats(){
   try{
@@ -669,6 +693,32 @@ document.addEventListener('submit',async e=>{
       pmsg('#pm',`Annonce en file pour ${fmt(r.queued)} joueur(s) : envoi dans la minute.`,'ok');f.reset()}
     catch(x){pmsg('#pm',perr(x),'err')}}
 });
+
+/* ---------- annonce du bandeau de la boutique ---------- */
+let BL=[],BE=null;
+const bmsg=(t,k)=>{$('#bm').textContent=t;$('#bm').className='msg'+(k?' '+k:'')};
+const BERR={texte_invalide:'Il faut un titre de 2 à 50 caractères (texte : 140 au plus).',url_invalide:'Lien invalide : il doit commencer par https://, ou être un code cadeau (lettres, chiffres, tirets).',date_invalide:'La fin doit être dans le futur et après le début.',couleur_invalide:'Couleur invalide.',annonce_introuvable:'Cette annonce n\'existe plus.'};
+const BCOL={or:['#F5C451','rgba(183,121,31,.5)','#2A1D06'],bleu:['#8DB8FF','rgba(63,111,224,.6)','#0B1F5C'],vert:['#6EE7A8','rgba(16,150,90,.5)','#062A1A'],rouge:['#FF9AA5','rgba(210,40,60,.5)','#2C070D'],violet:['#D8B4FE','rgba(140,70,220,.5)','#1F0B3A']};
+const BST={live:'<span class="pos">En ligne</span>',prevue:'Prévue',finie:'Terminée',retiree:'Retirée'};
+function banShow(){$('#blist').innerHTML=BL.length?'<tr><th>Annonce</th><th>Dates</th><th>État</th><th></th></tr>'+BL.map(b=>`<tr><td><b>${esc(b.icon||'📣')} ${esc(b.title)}</b><br><span class="sub">${esc(b.body||'')}${b.title_en?' · FR + EN':''}</span></td><td>${dt(b.starts)}${b.ends?' → '+dt(b.ends):''}</td><td>${BST[b.state]||''}</td><td><button class="btn" type="button" data-bed="${b.id}">Modifier</button> ${b.active&&b.state!=='finie'?`<button class="btn" type="button" data-bon="${b.id}" data-v="0">Retirer</button>`:b.state==='retiree'?`<button class="btn" type="button" data-bon="${b.id}" data-v="1">Remettre</button>`:''}</td></tr>`).join(''):'<tr><td class="sub">Aucune annonce.</td></tr>'}
+async function banLoad(){banPrev();try{BL=await call('admin_banner_list');banShow()}catch(e){bmsg(err(e),'err')}}
+function banPrev(){const f=$('#anf'),c=BCOL[f.color.value],p=$('#bprv'),g=f.go.value,x=g==='url'||g==='code';p.style.setProperty('--h',c[0]);p.style.setProperty('--g1',c[1]);p.style.setProperty('--g2',c[2]);
+  $('#bfu').hidden=!x;$('#bful').textContent=g==='code'?'Code cadeau':'Adresse (https://…)';
+  p.innerHTML=`<div><small>${esc(f.label.value.trim()||'Annonce')}</small><h3>${esc(f.title.value.trim()||'Titre')}</h3><p>${esc(f.body.value.trim())}</p>${f.cta.value.trim()?`<span class="btn gold">${esc(f.cta.value.trim())}</span>`:''}</div><i>${esc(f.icon.value.trim()||'📣')}</i>`}
+function banArgs(){const f=$('#anf'),g=f.go.value,d={};['title','body','label','icon','color','cta','title_en','body_en','label_en','cta_en'].forEach(k=>d[k]=f[k].value.trim());
+  d.cta_url=g==='url'?f.url.value.trim():g==='code'?'#code/'+f.url.value.trim().toUpperCase():g;['starts','ends'].forEach(k=>d[k]=f[k].value?new Date(f[k].value).toISOString():'');return d}
+function banEdit(b){BE=b?b.id:null;const f=$('#anf');f.reset();$('#bnew').hidden=!b;$('#bgo').textContent=b?'Enregistrer et mettre en ligne':"Publier l'annonce";
+  if(b){['title','body','label','icon','color','cta','title_en','body_en','label_en','cta_en'].forEach(k=>f[k].value=b[k]||(k==='color'?'or':''));const u=b.cta_url||'';
+    if(/^https:/.test(u)){f.go.value='url';f.url.value=u}else if(u.startsWith('#code/')){f.go.value='code';f.url.value=u.slice(6)}else if(u)f.go.value=u;
+    f.starts.value=loc(new Date(b.starts));if(b.ends)f.ends.value=loc(new Date(b.ends));f.scrollIntoView({block:'center'})}banPrev()}
+$('#anf').addEventListener('input',banPrev);
+document.addEventListener('click',async e=>{const d=e.target.dataset||{};
+  if(e.target.id==='bnew')banEdit(null);
+  else if(d.bed)banEdit(BL.find(b=>b.id===+d.bed));
+  else if(d.bon){try{BL=await call('admin_banner_active',{p_id:+d.bon,p_on:d.v==='1'});banShow();bmsg(d.v==='1'?'Annonce remise en ligne.':'Annonce retirée.','ok')}catch(x){bmsg(BERR[(x&&x.message)||'']||err(x),'err')}}});
+$('#anf').addEventListener('submit',async e=>{e.preventDefault();
+  try{BL=await call('admin_banner_save',{p_id:BE,p_data:banArgs()});banShow();banEdit(null);bmsg('Annonce enregistrée : les joueurs la verront à leur prochaine ouverture du jeu.','ok')}
+  catch(x){bmsg(BERR[(x&&x.message)||'']||err(x),'err')}});
 
 /* ---------- pop-up nouveautés ---------- */
 let NL=[];
