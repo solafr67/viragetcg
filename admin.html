@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-z7jibhh+Scs4N/fGceBEL7psDYz48pPqD1eZve+4nsY=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-eoUKN+Z/lziSQdQe5TrdmNGFlZe5UOe4o4zNYoBZx2M=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -393,6 +393,26 @@ async function pnPub(f){
   try{await call('admin_prono_save',a);pnmsg(PNE?`Journée mise à jour : ${rows.length} match${rows.length>1?'s':''} ajouté${rows.length>1?'s':''}.`:`Journée « ${a.p_title} » créée : ${rows.length} match${rows.length>1?'s':''}. Les joueurs la voient dans Missions › Jeux.`,'ok');PNE=null;f.ptitle.value='';PNR=[pnRow()];pnRows();pnLoad()}
   catch(x){pnmsg(pnerr(x),'err')}finally{b.disabled=false}
 }
+/* ---------- dates d'un événement TOTY / TOTM, modifiées sur place ---------- */
+let DTM=null;   // dernier message : {k, id, t, ok}
+const DTK={ty:{l:()=>window.__ty,id:'year',arg:'p_year',fn:'admin_toty_publish',er:e=>tyerr(e),re:()=>tyLoad()},tm:{l:()=>window.__tm,id:'month',arg:'p_month',fn:'admin_totm_publish',er:e=>tmerr(e),re:()=>tmLoad()}};
+const dtBox=(k,id,w)=>{const m=DTM&&DTM.k===k&&DTM.id===id?DTM:null,live=w.state!=='prevue';if(w.state==='finie')return m?`<p class="msg ok">${esc(m.t)}</p>`:'';
+  return `<form class="cf dtf" data-k="${k}" data-id="${esc(id)}" novalidate hidden style="margin-top:12px"><label>Début<input name="starts" type="datetime-local" value="${loc(new Date(w.starts))}"${live?' disabled':''}></label><label>Fin<input name="ends" type="datetime-local" value="${loc(new Date(w.ends))}"></label>${live?'<p class="sub wide">Déjà commencé : seule la date de fin peut encore changer.</p>':''}<div class="wide row"><button class="btn gold" type="submit">Enregistrer les dates</button><button class="btn" type="button" data-dtno>Fermer</button></div></form><p class="msg${m?' ok':''}" data-dtm role="status">${m?esc(m.t):''}</p>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dted]');
+  if(b){const f=[...document.querySelectorAll('.dtf')].find(x=>x.dataset.k===b.dataset.dted&&x.dataset.id===b.dataset.k);if(!f)return;f.hidden=!f.hidden;f.nextElementSibling.textContent='';if(!f.hidden)(f.starts.disabled?f.ends:f.starts).focus();return}
+  const n=e.target.closest('[data-dtno]');if(n)n.closest('form').hidden=true});
+async function dtSave(f){
+  const c=DTK[f.dataset.k],id=f.dataset.id,w=(c.l()||[]).find(v=>v[c.id]===id),m=f.nextElementSibling,say=(t,k)=>{m.textContent=t;m.className='msg'+(k?' '+k:'')};
+  if(!w)return;
+  if(!f.ends.value||(!f.starts.disabled&&!f.starts.value)){say('Remplis les deux dates en entier (jour et heure).','err');return}
+  if(!w.cards.length){say('Aucun joueur dans cette équipe : ajoute-en un avec le formulaire du haut.','err');return}
+  // les cartes sont renvoyées telles quelles : seules les dates changent
+  const a={[c.arg]:id,p_starts:f.starts.disabled?null:new Date(f.starts.value).toISOString(),p_ends:new Date(f.ends.value).toISOString(),p_items:w.cards.map(x=>({base:x.base,boost:Math.max(1,x.boost)}))};
+  if(f.dataset.k==='ty')a.p_mythic=w.cards.every(x=>x.r===5);
+  const b=f.querySelector('[type=submit]');b.disabled=true;say('Enregistrement…');
+  try{const d=await call(c.fn,a),v=(d.events||[]).find(x=>x[c.id]===id)||w;DTM={k:f.dataset.k,id,t:`Dates enregistrées : du ${dt(v.starts)} au ${dt(v.ends)}.`};c.re()}
+  catch(x){say(c.er(x),'err');b.disabled=false}
+}
 /* ---------- équipe de l'année (TOTY) ---------- */
 let TY=[];
 const TYERR={toty_annee:'Année sur 4 chiffres, par exemple 2026.',toty_debut:'Le début doit être dans les 60 prochains jours.',toty_fin:'La fin doit être après le début (et dans le futur), 31 jours au plus après le début.',toty_nombre:'Choisis entre 1 et 23 joueurs.',toty_bonus:'Bonus de +1 à +12.',toty_commencee:'Impossible : l’événement a commencé ou quelqu’un a déjà la carte.',tw_legende:'Les Icônes (Légendes) ne peuvent pas être dans l’équipe de l’année.',carte_inconnue:'Carte introuvable.'};
@@ -408,7 +428,7 @@ const TYST={prevue:['Prévue','tag'],live:['En cours','tag ok'],finie:['Terminé
 async function tyLoad(){
   try{const d=await call('admin_toty_list'),l=d.events||[],r=d.rates||{};
     $('#tyinfo').textContent=`Booster TOTY : ${fmt(d.cost)} pièces, ${Math.round(r.toty*100)} % de chances d’une carte TOTY. Autres boosters : Légendes ${String(r.icon*100).replace('.',',')} %, Élite ${String(r.elite*100).replace('.',',')} %, championnat ${String(r.league*100).replace('.',',')} %, Europe ${String(r.std*100).replace('.',',')} %.`;
-    $('#tylist').innerHTML=l.length?l.map(w=>{const s=TYST[w.state]||TYST.finie;return `<div class="panel" style="margin-top:10px;background:rgba(40,80,200,.08);border-color:rgba(141,184,255,.3)"><div class="row" style="justify-content:space-between"><b>Équipe de l’année ${esc(w.year)}</b><span><span class="${s[1]}">${s[0]}</span> ${w.state==='prevue'?`du ${dt(w.starts)} au ${dt(w.ends)}`:w.state==='live'?`jusqu’au ${dt(w.ends)}`:`le ${dt(w.ends)}`}${w.state!=='finie'?` <button class="btn" data-tyedit="${esc(w.year)}">Modifier les dates</button> <button class="btn bad" data-tyend="${esc(w.year)}" data-st="${w.state}">${w.state==='prevue'?'Annuler':'Terminer maintenant'}</button>`:''}</span></div>
+    $('#tylist').innerHTML=l.length?l.map(w=>{const s=TYST[w.state]||TYST.finie;return `<div class="panel" style="margin-top:10px;background:rgba(40,80,200,.08);border-color:rgba(141,184,255,.3)"><div class="row" style="justify-content:space-between"><b>Équipe de l’année ${esc(w.year)}</b><span><span class="${s[1]}">${s[0]}</span> ${w.state==='prevue'?`du ${dt(w.starts)} au ${dt(w.ends)}`:w.state==='live'?`jusqu’au ${dt(w.ends)}`:`le ${dt(w.ends)}`}${w.state!=='finie'?` <button class="btn" type="button" data-dted="ty" data-k="${esc(w.year)}">Modifier les dates</button> <button class="btn bad" data-tyend="${esc(w.year)}" data-st="${w.state}">${w.state==='prevue'?'Annuler':'Terminer maintenant'}</button>`:''}</span></div>${dtBox('ty',w.year,w)}
       <div class="tbl"><table><tr><th>Carte</th><th>Poste</th><th>Note</th><th>Rareté</th><th>Joueurs qui l’ont</th><th></th></tr>${w.cards.map(c=>`<tr><td>${esc(c.name)}<br><span class="sub">${esc(c.club)}</span></td><td>${esc(c.pos||'')}</td><td><b>${c.ovr}</b> <span class="sub">(+${c.boost})</span></td><td>${RAR[c.r]}</td><td>${fmt(c.owners)}</td><td>${w.state==='prevue'&&!c.owners?`<button class="btn" data-tyrm="${esc(c.id)}">Retirer</button>`:''}</td></tr>`).join('')}</table></div></div>`}).join('')
       :'<p class="sub">Aucune équipe de l’année pour l’instant.</p>';window.__ty=l}catch(e){$('#tylist').innerHTML=`<p class="neg">${esc(tyerr(e))}</p>`}
 }
@@ -421,7 +441,6 @@ document.addEventListener('change',e=>{const b=e.target.closest('[data-tyb]');if
 document.addEventListener('click',async e=>{const t=e.target;
   const pk=t.closest('[data-typ]');if(pk){const c=window.__tyres[+pk.dataset.typ];if(TY.length>=23){tymsg('23 joueurs au plus.','err');return}if(!TY.some(x=>x.id===c.id))TY.push(Object.assign({},c,{boost:+$('#tyf').boost.value}));$('#tyq').value='';$('#tyres').innerHTML='';tySel();return}
   const x=t.closest('[data-tyx]');if(x){TY.splice(+x.dataset.tyx,1);tySel();return}
-  const ed=t.closest('[data-tyedit]');if(ed){const w=(window.__ty||[]).find(v=>v.year===ed.dataset.tyedit);if(!w)return;const f=$('#tyf');f.year.value=w.year;f.starts.value=loc(new Date(w.starts));f.ends.value=loc(new Date(w.ends));f.starts.disabled=w.state!=='prevue';tymsg(w.state==='prevue'?'Dates chargées dans le formulaire : change-les puis enregistre (sans joueur, seules les dates changent).':'L’événement a commencé : seule la fin peut encore changer. Change-la puis enregistre.','');f.scrollIntoView({behavior:'smooth',block:'start'});return}
   const rm=t.closest('[data-tyrm]');if(rm){rm.disabled=true;try{await call('admin_toty_remove',{p_card:rm.dataset.tyrm});tyLoad();tymsg('Joueur retiré.','ok')}catch(z){rm.disabled=false;tymsg(tyerr(z),'err')}return}
   const en=t.closest('[data-tyend]');if(en){if(en.dataset.ok!=='1'){en.dataset.ok='1';en.textContent='Confirmer';return}en.disabled=true;try{await call('admin_toty_end',{p_year:en.dataset.tyend});tyLoad();tymsg(en.dataset.st==='prevue'?'Équipe de l’année annulée : elle ne sera jamais visible des joueurs.':'Équipe de l’année terminée : ses cartes ne sortent plus des boosters et le booster TOTY n’est plus en vente.','ok')}catch(z){tymsg(tyerr(z),'err')}}
 });
@@ -455,7 +474,7 @@ const TMST={prevue:['Prévu','tag'],live:['En cours','tag ok'],finie:['Terminé'
 async function tmLoad(){
   try{const d=await call('admin_totm_list'),l=d.events||[],r=d.rates||{},pc=x=>String(Math.round(x*1000)/10).replace('.',',');
     $('#tminfo').textContent=`Chances d’un joueur du mois en 4e carte : Légendes ${pc(r.icon)} %, Élite ${pc(r.elite)} %, TOTY ${pc(r.toty)} %, championnat ${pc(r.league)} % (joueur du mois de ce championnat), Europe ${pc(r.std)} %.`;
-    $('#tmlist').innerHTML=l.length?l.map(w=>{const s=TMST[w.state]||TMST.finie;return `<div class="panel" style="margin-top:10px;background:rgba(43,179,160,.08);border-color:rgba(143,243,220,.3)"><div class="row" style="justify-content:space-between"><b>Joueurs du mois de ${esc(mlab(w.month))}</b><span><span class="${s[1]}">${s[0]}</span> ${w.state==='prevue'?`du ${dt(w.starts)} au ${dt(w.ends)}`:w.state==='live'?`jusqu’au ${dt(w.ends)}`:`le ${dt(w.ends)}`}${w.state!=='finie'?` <button class="btn" data-tmedit="${esc(w.month)}">Modifier les dates</button> <button class="btn bad" data-tmend="${esc(w.month)}" data-st="${w.state}">${w.state==='prevue'?'Annuler':'Terminer maintenant'}</button>`:''}</span></div>
+    $('#tmlist').innerHTML=l.length?l.map(w=>{const s=TMST[w.state]||TMST.finie;return `<div class="panel" style="margin-top:10px;background:rgba(43,179,160,.08);border-color:rgba(143,243,220,.3)"><div class="row" style="justify-content:space-between"><b>Joueurs du mois de ${esc(mlab(w.month))}</b><span><span class="${s[1]}">${s[0]}</span> ${w.state==='prevue'?`du ${dt(w.starts)} au ${dt(w.ends)}`:w.state==='live'?`jusqu’au ${dt(w.ends)}`:`le ${dt(w.ends)}`}${w.state!=='finie'?` <button class="btn" type="button" data-dted="tm" data-k="${esc(w.month)}">Modifier les dates</button> <button class="btn bad" data-tmend="${esc(w.month)}" data-st="${w.state}">${w.state==='prevue'?'Annuler':'Terminer maintenant'}</button>`:''}</span></div>${dtBox('tm',w.month,w)}
       <div class="tbl"><table><tr><th>Carte</th><th>Championnat</th><th>Note</th><th>Rareté</th><th>Joueurs qui l’ont</th><th></th></tr>${w.cards.map(c=>`<tr><td>${esc(c.name)}<br><span class="sub">${esc(c.club)} · ${esc(c.pos||'')}</span></td><td>${esc(c.lg||'')}</td><td><b>${c.ovr}</b> <span class="sub">(+${c.boost})</span></td><td>${RAR[c.r]}</td><td>${fmt(c.owners)}</td><td>${w.state==='prevue'&&!c.owners?`<button class="btn" data-tmrm="${esc(c.id)}">Retirer</button>`:''}</td></tr>`).join('')}</table></div></div>`}).join('')
       :'<p class="sub">Aucun joueur du mois pour l’instant.</p>';window.__tm=l}catch(e){$('#tmlist').innerHTML=`<p class="neg">${esc(tmerr(e))}</p>`}
 }
@@ -471,7 +490,6 @@ document.addEventListener('click',async e=>{const t=e.target;
     if(TM.length>=10){tmmsg('10 joueurs au plus.','err');return}
     TM.push(Object.assign({},c,{boost:+$('#tmf').boost.value}));$('#tmq').value='';$('#tmres').innerHTML='';tmSel();return}
   const x=t.closest('[data-tmx]');if(x){TM.splice(+x.dataset.tmx,1);tmSel();return}
-  const ed=t.closest('[data-tmedit]');if(ed){const w=(window.__tm||[]).find(v=>v.month===ed.dataset.tmedit);if(!w)return;const f=$('#tmf');f.month.value=w.month;f.starts.value=loc(new Date(w.starts));f.ends.value=loc(new Date(w.ends));f.starts.disabled=w.state!=='prevue';tmmsg(w.state==='prevue'?'Dates chargées dans le formulaire : change-les puis enregistre (sans joueur, seules les dates changent).':'Le mois a commencé : seule la fin peut encore changer. Change-la puis enregistre.','');f.scrollIntoView({behavior:'smooth',block:'start'});return}
   const rm=t.closest('[data-tmrm]');if(rm){rm.disabled=true;try{await call('admin_totm_remove',{p_card:rm.dataset.tmrm});tmLoad();tmmsg('Joueur retiré.','ok')}catch(z){rm.disabled=false;tmmsg(tmerr(z),'err')}return}
   const en=t.closest('[data-tmend]');if(en){if(en.dataset.ok!=='1'){en.dataset.ok='1';en.textContent='Confirmer';return}en.disabled=true;try{await call('admin_totm_end',{p_month:en.dataset.tmend});tmLoad();tmmsg(en.dataset.st==='prevue'?'Joueurs du mois annulés : les joueurs ne les verront jamais.':'Joueurs du mois terminés : leurs cartes ne sortent plus des boosters.','ok')}catch(z){tmmsg(tmerr(z),'err')}}
 });
@@ -601,6 +619,7 @@ document.addEventListener('submit',async e=>{
   else if(f.id==='sf')find($('#q').value.trim());
   else if(f.id==='cf')cSave(f);
   else if(f.id==='twf')twPub(f);
+  else if(f.classList.contains('dtf'))dtSave(f);
   else if(f.id==='tyf')tyPub(f);
   else if(f.id==='tmf')tmPub(f);
   else if(f.id==='pnf')pnPub(f);
