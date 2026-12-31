@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Q+8fEbKS2/54RYbp+ok5sZvsf1wm45FtuZdCCC6otiE=' 'sha256-/IdyoXj+FCJ7OE/ANmoVFoQgUAucrNjT2gGTTyxix2Y=' 'sha256-vd762xIUc9JpKfVefnA6cKKNNGm3QNFz+wkLcv0/43Y=' 'sha256-2bC3Ec9DR9xEg/3LXnmlmy2WABsh13gKC2TL5n47aGI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Q+8fEbKS2/54RYbp+ok5sZvsf1wm45FtuZdCCC6otiE=' 'sha256-aMmEmbJARxFwDzfNywfmdfZ639eD6IUeAnUu1460hKU=' 'sha256-vd762xIUc9JpKfVefnA6cKKNNGm3QNFz+wkLcv0/43Y=' 'sha256-2bC3Ec9DR9xEg/3LXnmlmy2WABsh13gKC2TL5n47aGI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Virage TCG · Jeu de cartes à collectionner de football gratuit</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Outfit:wght@400;500;600;700&display=swap">
@@ -416,14 +416,22 @@ main{max-width:1240px;margin:0 auto;padding-block:24px 48px;padding-left:max(16p
 .pick .card{--w:100%}
 
 /* ---------- Ouverture de booster ---------- */
-.stage{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 45%,#16223F,#05070F 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:16px;overflow:hidden;--tease:#fff}
+.stage{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 45%,#16223F,#05070F 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:16px;overflow:hidden;--tease:#fff;--tease2:var(--tease)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .st-glow{position:absolute;left:50%;top:50%;width:min(120vw,900px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.3);border-radius:50%;background:radial-gradient(closest-side,var(--tease),transparent 70%);opacity:0;transition:opacity 1.6s,transform 1.8s;pointer-events:none}
 .stage.heat .st-glow{opacity:.55;transform:translate(-50%,-50%) scale(1)}
 .stage.dim .st-glow{opacity:.14;transition:opacity .6s}
-.st-rays{position:absolute;left:50%;top:50%;width:160vmax;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,transparent 0 8deg,color-mix(in srgb,var(--tease) 22%,transparent) 8deg 12deg);opacity:0;transition:opacity 1.2s;animation:spin 30s linear infinite;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000,transparent 70%);mask-image:radial-gradient(closest-side,#000,transparent 70%)}
+.st-rays{position:absolute;left:50%;top:50%;width:160vmax;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,transparent 0 8deg,color-mix(in srgb,var(--tease) 22%,transparent) 8deg 12deg,transparent 12deg 20deg,color-mix(in srgb,var(--tease2) 22%,transparent) 20deg 24deg);opacity:0;transition:opacity 1.2s;animation:spin 30s linear infinite;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000,transparent 70%);mask-image:radial-gradient(closest-side,#000,transparent 70%)}
 .stage.heat .st-rays{opacity:.7}.stage.dim .st-rays{opacity:.18}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* cartes spéciales : tout l'écran prend leurs couleurs (TOTY bleu nuit et or, TOTM sarcelle et lilas, semaine or) */
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 50% 45%,var(--bg1,transparent),var(--bg2,transparent) 72%)}
+.stage[data-k=toty]{--bg1:#1B3FA6;--bg2:#050D2E}.stage[data-k=totm]{--bg1:#0F7468;--bg2:#04191F}.stage[data-k=sem]{--bg1:#6B4A10;--bg2:#120C04}
+.stage[data-k].heat::before{opacity:.85}
+.stage[data-k] .st-glow{background:radial-gradient(closest-side,var(--tease2),var(--tease) 34%,transparent 72%)}
+.stage[data-k].heat .st-rays{opacity:1}.stage[data-k].heat.dim .st-rays{opacity:.6}.stage[data-k].heat.dim .st-glow{opacity:.34}
+.stage[data-k] .st-pack.shake .pack{box-shadow:0 0 34px var(--tease2),0 0 90px var(--tease),0 18px 40px rgba(0,0,0,.55)}
+.stage[data-k] .st-flash{background:radial-gradient(circle at 50% 45%,#fff,var(--tease2) 28%,var(--tease) 72%)}
 .st-pack{position:relative;z-index:2}
 .st-pack .pack{--pw:min(50vw,230px);animation:packIn .7s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes packIn{from{transform:translateY(-70vh) rotate(-18deg);opacity:0}}
@@ -7199,19 +7207,19 @@ async function openPack(kind,free,n){
   res.sort((a,b)=>(a.p.sp?1:0)-(b.p.sp?1:0)||a.p.r-b.p.r||a.p.ovr-b.p.ovr);   // cartes spéciales en dernier
   if(!free)SFX.play('spend');shownCoins=+String($('#coins').textContent).replace(/\D/g,'')||S.coins;
   const best=res[res.length-1].p.r,multi=n>1,st=$('#stage'),pe=$('#st-pack'),row=$('#st-row'),sum=$('#st-sum');
-  st.className='stage';st.style.setProperty('--tease','#FFFFFF');$('#st-deck').hidden=true;
+  st.className='stage';teaseTo(st,'','#FFFFFF');$('#st-deck').hidden=true;
   pe.className='st-pack';pe.hidden=false;row.hidden=true;row.innerHTML='';sum.hidden=true;$('#st-skip').hidden=false;$('#st-skip').textContent='Passer';$('#st-hint').hidden=true;
   pe.innerHTML=packHTML(pk)+(multi?`<span class="p-x num">×${n}</span>`:'');
   st.hidden=false;fit();
   await sleep(multi?550:750);
   pe.classList.add('shake');st.classList.add('heat');if(!skip)SFX.play('shake');
   await sleep(multi?800:950);
-  const teaseC=RAR[best].c;st.style.setProperty('--tease',teaseC);   // lueur neutre si une carte est à révéler
+  const spk=['toty','totm','sem'].find(k=>res.some(x=>x.p.sp===k))||'',teaseC=spk?SPC[spk][0]:RAR[best].c;teaseTo(st,spk,teaseC);
   await sleep(multi?700:1000);
   flashGo();pe.classList.remove('shake');pe.classList.add('gone');SFX.play('burst');
-  burst(innerWidth/2,innerHeight/2,teaseC,multi?140:90,1.5);
+  burst(innerWidth/2,innerHeight/2,teaseC,multi?140:90,1.5);if(spk){const c2=SPC[spk][1];setTimeout(()=>burst(innerWidth/2,innerHeight/2,c2,RM?0:80,1.25),140)}
   await sleep(480);
-  pe.hidden=true;st.classList.add('dim');$('#st-skip').hidden=true;$('#st-hint').hidden=true;
+  pe.hidden=true;st.classList.remove('heat');st.classList.add('dim');$('#st-skip').hidden=true;$('#st-hint').hidden=true;
   // une carte à la fois (sauf si le joueur a tout passé pendant l'ouverture) ; les cartes filtrées vont directement au résumé
   if(!skip&&res.some(shown))await deck(res);
   $('#st-skip').hidden=true;
@@ -7231,6 +7239,9 @@ const SPC={toty:['#6FA0FF','#FFD98A',"Équipe de l'année !"],totm:['#5EEBCB','#
 const notable=x=>x.p.r>=3||!!x.p.sp;
 const shown=x=>true;
 let DK=null;
+// couleurs de l'écran d'ouverture : celles de la carte spéciale, sinon celle de la rareté
+function teaseTo(st,kind,col){const s=SPC[kind];if(s&&kind!=='myth'){st.dataset.k=kind;st.style.setProperty('--tease',s[0]);st.style.setProperty('--tease2',s[1])}
+  else{st.removeAttribute('data-k');st.style.removeProperty('--tease2');st.style.setProperty('--tease',col)}}
 function dkWait(ms){const D=DK;return new Promise(r=>{if(!D){r();return}const t=setTimeout(()=>{D.hurry=null;r()},RM?Math.min(ms,60):ms);D.hurry=()=>{clearTimeout(t);D.hurry=null;r()}})}
 // prochaine carte intéressante : un cran de rareté au-dessus de la carte actuelle (ou une carte spéciale, jamais sautée)
 function dkTarget(D){const cur=D.i>=0?D.res[D.i]:null,rc=cur&&notable(cur)?cur.p.r:2;
@@ -7276,7 +7287,7 @@ async function dkShow(D,x){
   if(kind){
     // grande révélation : la carte tremble et grossit, les rayons tournent, flash, puis elle se retourne
     const [c1,c2,call]=SPC[kind];stg.style.setProperty('--c1',c1);stg.style.setProperty('--c2',c2);c.style.setProperty('--rc',c1);
-    st.style.setProperty('--tease',c1);st.classList.add('heat');stg.classList.add('sp','pre');c.classList.add('charge','big');SFX.play('charge',1.6);
+    teaseTo(st,kind,c1);st.classList.add('heat');stg.classList.add('sp','pre');c.classList.add('charge','big');SFX.play('charge',1.6);
     await dkWait(1700);if(DK!==D)return;
     stg.classList.remove('pre');flashGo();SFX.play('burst');c.classList.remove('charge','big');c.classList.add('open','walk');SFX.play('flip');SFX.play('r5');
     const rg=$('#dk-ring');rg.classList.remove('go');void rg.offsetWidth;rg.classList.add('go');
@@ -7284,13 +7295,13 @@ async function dkShow(D,x){
     const cl=$('#st-call');cl.style.color=c2;cl.textContent=call;cl.classList.remove('go');void cl.offsetWidth;cl.classList.add('go');
     await dkWait(650);
   }else if(r>=3){
-    c.classList.add('charge');st.style.setProperty('--tease',RAR[r].c);st.classList.add('heat');SFX.play('charge',WAIT[r]/1000*.7);
+    c.classList.add('charge');teaseTo(st,'',RAR[r].c);st.classList.add('heat');SFX.play('charge',WAIT[r]/1000*.7);
     await dkWait(WAIT[r]*.7);if(DK!==D)return;
     c.classList.remove('charge');c.classList.add('open');SFX.play('flip');SFX.play('r'+r);burst(cx,cy,RAR[r].c,N[r],r>=4?1.5:1.1);
     if(r>=4){flashGo();const cl=$('#st-call');cl.style.color='';cl.textContent=RAR[r].n+' !';cl.classList.remove('go');void cl.offsetWidth;cl.classList.add('go')}
     await dkWait(380);
   }else{
-    st.classList.remove('heat');st.style.setProperty('--tease',RAR[r].c);
+    st.classList.remove('heat');teaseTo(st,'',RAR[r].c);
     c.classList.add('open');SFX.play('flip');SFX.play('r'+r);burst(cx,cy,RAR[r].c,Math.round(N[r]*.6),.8);
     await dkWait(260);
   }

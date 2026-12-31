@@ -264,6 +264,8 @@ Build 43 (boutique en onglets, pack du jour) : 14 vérifications de plus (rotati
 
 Build 42 (gros tirages : Mythiques, TOTY et TOTM seulement) : 7 vérifications de plus sur 600 boosters ouverts (toutes les Mythiques, TOTY et TOTM enregistrées, aucune Légendaire, anciennes lignes Légendaires effacées à la relance du SQL).
 
+31 décembre 2026 (site seul, pas de SQL) : l'ouverture d'un booster prend les couleurs de la carte spéciale qu'il contient (TOTY bleu et or, TOTM sarcelle et lilas, semaine or ; `teaseTo` et `SPC` dans `index.html`). Dans `admin.html`, les dates TOTY et TOTM se modifient sur place.
+
 Build 45 (Ligue des champions simulée) : vérifications sur environ 200 compétitions complètes (points du vrai classement, affiches selon les rangs, vainqueurs, une récompense par semaine, reprise du vrai tableau, noms officiels des 36 clubs).
 
 30 décembre 2026 (site seul, pas de SQL) : 6 photos ajoutées pour la TOTM de décembre (Ementa, Lepaul, Van Bergen, Orban, Toney, Pavlidis).
