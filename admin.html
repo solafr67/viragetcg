@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-eoUKN+Z/lziSQdQe5TrdmNGFlZe5UOe4o4zNYoBZx2M=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-yhYiXLWvEdhvRgGwvo833kfDhVHc1JqPqjNZAA8rI2M=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -166,6 +166,17 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(
       <div id="twlist" style="margin-top:8px"></div>
     </div>
 
+    <div class="panel" style="margin-top:20px" id="gift">
+      <div class="row" style="justify-content:space-between"><h2>Cartes garanties</h2><span class="sub">Le prochain booster de ces joueurs, quel qu’il soit, contiendra une carte TOTY ou TOTM. Une seule fois, et seulement pendant l’événement : sinon la garantie attend. Les joueurs ne sont pas prévenus.</span></div>
+      <form id="gff" class="cf" novalidate>
+        <label class="wide">Pseudos, séparés par des virgules<input name="names" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pseudo1, pseudo2"></label>
+        <label>Carte<select name="kind"><option value="toty">TOTY (équipe de l’année)</option><option value="totm">TOTM (joueur du mois)</option></select></label>
+        <div class="wide row"><button class="btn gold" type="submit" id="gfb">Garantir la carte</button></div>
+      </form>
+      <p class="msg" id="gfm" role="status"></p>
+      <div class="tbl"><table id="gflist"></table></div>
+    </div>
+
     <div class="panel" style="margin-top:20px" id="banner">
       <div class="row" style="justify-content:space-between"><h2>Annonce du bandeau</h2><span class="sub">Première diapo du bandeau défilant de la boutique. Une seule annonce en ligne à la fois : en publier une nouvelle remplace la précédente.</span></div>
       <div class="tbl" style="margin-top:12px"><table id="blist"></table></div>
@@ -299,7 +310,7 @@ async function boot(){
   let ok=false;try{ok=await call('am_admin')}catch(e){}
   if(!ok){$('#login').hidden=false;$('#app').hidden=true;$('#lm').textContent="Ce compte n'est pas administrateur.";$('#lm').className='msg err';return}
   $('#login').hidden=true;$('#app').hidden=false;
-  stats();find('');reviews();codes();auLoad();pnInit();tyInit();tmInit();twInit();pushLoad();newsLoad();banLoad();
+  stats();find('');reviews();codes();auLoad();pnInit();tyInit();tmInit();twInit();pushLoad();newsLoad();banLoad();gfLoad();
 }
 async function stats(){
   try{
@@ -413,6 +424,19 @@ async function dtSave(f){
   try{const d=await call(c.fn,a),v=(d.events||[]).find(x=>x[c.id]===id)||w;DTM={k:f.dataset.k,id,t:`Dates enregistrées : du ${dt(v.starts)} au ${dt(v.ends)}.`};c.re()}
   catch(x){say(c.er(x),'err');b.disabled=false}
 }
+/* ---------- cartes garanties au prochain booster ---------- */
+const gfmsg=(t,k)=>{$('#gfm').textContent=t;$('#gfm').className='msg'+(k?' '+k:'')};
+const gferr=e=>{const m=(e&&e.message)||'';return /admin_gift|function|schema cache/i.test(m)?'Fonction absente du serveur : relance supabase-securite.sql dans le SQL Editor de Supabase.':m==='gift_nombre'?'Indique entre 1 et 50 pseudos.':err(e)};
+function gfShow(l){$('#gflist').innerHTML=l.length?`<tr><th>Joueur</th><th>Carte garantie</th><th>Depuis</th><th></th></tr>`+l.map(g=>`<tr><td><b>${esc(g.pseudo)}</b></td><td>${g.kind==='toty'?'TOTY':'TOTM'}</td><td>${dt(g.at)}</td><td><button type="button" class="btn" data-gfx="${esc(g.id)}" data-kind="${esc(g.kind)}">Annuler</button></td></tr>`).join(''):'<tr><td class="sub">Aucune garantie en attente.</td></tr>'}
+async function gfLoad(){try{gfShow(await call('admin_gift_list'))}catch(e){$('#gflist').innerHTML=`<tr><td class="neg">${esc(gferr(e))}</td></tr>`}}
+async function gfAdd(f){
+  const n=f.names.value.split(/[,;\n]/).map(x=>x.trim().replace(/^@/,'')).filter(Boolean);if(!n.length){gfmsg('Indique au moins un pseudo.','err');return}
+  const b=$('#gfb');b.disabled=true;
+  try{const r=await call('admin_gift_add',{p_names:n,p_kind:f.kind.value}),T=f.kind.value==='toty'?'TOTY':'TOTM';gfShow(r.list);
+    gfmsg([r.ok.length?`${T} garantie au prochain booster : ${r.ok.join(', ')}.`:'',r.ko.length?`Pseudo introuvable : ${r.ko.join(', ')}.`:''].filter(Boolean).join(' '),r.ko.length?'err':'ok');f.names.value=r.ko.join(', ')}
+  catch(e){gfmsg(gferr(e),'err')}finally{b.disabled=false}
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-gfx]');if(!b)return;b.disabled=true;try{gfShow(await call('admin_gift_del',{p_id:b.dataset.gfx,p_kind:b.dataset.kind}));gfmsg('Garantie annulée.','ok')}catch(x){b.disabled=false;gfmsg(gferr(x),'err')}});
 /* ---------- équipe de l'année (TOTY) ---------- */
 let TY=[];
 const TYERR={toty_annee:'Année sur 4 chiffres, par exemple 2026.',toty_debut:'Le début doit être dans les 60 prochains jours.',toty_fin:'La fin doit être après le début (et dans le futur), 31 jours au plus après le début.',toty_nombre:'Choisis entre 1 et 23 joueurs.',toty_bonus:'Bonus de +1 à +12.',toty_commencee:'Impossible : l’événement a commencé ou quelqu’un a déjà la carte.',tw_legende:'Les Icônes (Légendes) ne peuvent pas être dans l’équipe de l’année.',carte_inconnue:'Carte introuvable.'};
@@ -620,6 +644,7 @@ document.addEventListener('submit',async e=>{
   else if(f.id==='cf')cSave(f);
   else if(f.id==='twf')twPub(f);
   else if(f.classList.contains('dtf'))dtSave(f);
+  else if(f.id==='gff')gfAdd(f);
   else if(f.id==='tyf')tyPub(f);
   else if(f.id==='tmf')tmPub(f);
   else if(f.id==='pnf')pnPub(f);
