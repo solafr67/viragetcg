@@ -203,6 +203,12 @@ Par défaut, rien entre 22 h et 8 h (réglable), 15 notifications par jour au pl
 
 **Suivi.** Le panneau affiche joueurs et appareils abonnés, file d'attente, envois, échecs, dernière erreur et l'heure de la dernière exécution de la tâche. Bouton « M'envoyer une notification de test » et formulaire **Annonce** (titre, texte, version anglaise facultative, écran à ouvrir) envoyé à tous les abonnés qui ont gardé « Nouveautés ». Régénérer les clés désabonne tous les appareils (une confirmation le rappelle) : à éviter une fois le jeu lancé. Tables `push_subs`, `push_queue`, `push_cfg` ; fonctions `push_subscribe`, `push_unsubscribe`, `push_prefs`, `push_test`, `admin_push_info`, `admin_push_save`, `admin_push_send` ; textes dans `g_push_msg`.
 
+## 6 ter. Performances sur téléphone
+
+Sur écran tactile, le jeu passe en **mode économie** (classe `eco` sur la page) : les cartes gardent leurs couleurs et leur lueur, mais ne bougent en continu que dans la fiche d'une carte et pendant l'ouverture d'un booster ; dans la boutique, un booster visible fait un petit bond toutes les 4 secondes environ. Réglage du joueur : Profil › Réglages › « Effets » (automatique, économie, complets), gardé dans le navigateur (`virage-gfx`, fonction `gfxSet`).
+
+Pour tous les appareils : les effets en boucle s'arrêtent derrière une fenêtre, quand la page est cachée, et après 20 secondes sans toucher l'écran (60 sur ordinateur) ; seul l'écran affiché est redessiné (`renderAll`, `VDRAW`, `DIRTY`) ; la sortie audio est coupée 5 secondes après le dernier son. **Pour un nouvel effet animé :** n'animer que `transform`, `translate`, `rotate`, `scale` ou `opacity` (jamais `box-shadow`, `background-position`, `width` ni `filter`), et le couper sous `html.eco` s'il est en boucle.
+
 ## 7. Mercato et mises à jour des cartes
 
 **Version des données.** `index.html` contient `const BUILD=…` et le script SQL la même valeur (`v_build`). Si le serveur est plus récent que la page d'un joueur (cache du navigateur, ancienne page encore servie), le jeu se recharge tout seul ; si ça ne suffit pas, un bandeau l'explique. Si c'est le serveur qui est en retard, l'administrateur voit un message lui demandant de relancer `supabase-securite.sql`. D'où la règle : **à chaque livraison, mets le site en ligne et relance le script SQL dans la foulée.**
@@ -265,6 +271,8 @@ Build 44 (bandeau : pronostics et annonce libre) : 22 vérifications de plus (dr
 Build 43 (boutique en onglets, pack du jour) : 14 vérifications de plus (rotation des championnats sur 400 jours, un seul pack par jour, version payante et ×5 refusées, garanties et stock inchangés, 400 packs ouverts dans les 10 championnats : toujours une Épique ou mieux, jamais une carte d'un autre championnat).
 
 Build 42 (gros tirages : Mythiques, TOTY et TOTM seulement) : 7 vérifications de plus sur 600 boosters ouverts (toutes les Mythiques, TOTY et TOTM enregistrées, aucune Légendaire, anciennes lignes Légendaires effacées à la relance du SQL).
+
+2 janvier 2027 (site seul, pas de SQL) : optimisation mobile. Charge mesurée au repos sur un téléphone simulé (part d'un cœur de processeur) : Boutique 94 % → 9 %, Collection 114 % → 1 %, onze rempli 99 % → 1 %, fiche d'une carte 140 % → 12 %. Résumé d'un booster défilable sur petit écran.
 
 31 décembre 2026 (site seul, pas de SQL) : l'ouverture d'un booster prend les couleurs de la carte spéciale qu'il contient (TOTY bleu et or, TOTM sarcelle et lilas, semaine or ; `teaseTo` et `SPC` dans `index.html`). Dans `admin.html`, les dates TOTY et TOTM se modifient sur place.
 
