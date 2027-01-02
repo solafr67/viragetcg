@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Q+8fEbKS2/54RYbp+ok5sZvsf1wm45FtuZdCCC6otiE=' 'sha256-4mwQZq0X+hSPfRWulhbity+ftYTXVgpgx4geSTOcS1M=' 'sha256-OutbvZpxgaQIceVOni2/5moZmphvQ4edflnors4Mn3g=' 'sha256-2bC3Ec9DR9xEg/3LXnmlmy2WABsh13gKC2TL5n47aGI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Q+8fEbKS2/54RYbp+ok5sZvsf1wm45FtuZdCCC6otiE=' 'sha256-SPp3MY6G5pE3ULMui7F8NrH+L0U27LEDTlPp7gUHsCc=' 'sha256-OutbvZpxgaQIceVOni2/5moZmphvQ4edflnors4Mn3g=' 'sha256-2bC3Ec9DR9xEg/3LXnmlmy2WABsh13gKC2TL5n47aGI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Virage TCG · Jeu de cartes à collectionner de football gratuit</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Outfit:wght@400;500;600;700&display=swap">
@@ -213,7 +213,7 @@ main{max-width:1240px;margin:0 auto;padding-block:24px 48px;padding-left:max(16p
 @keyframes drift{to{background-position:0 -106px,0 -142px,0 -178px}}
 .r4{--rc:var(--r4);--frame:linear-gradient(120deg,#FFF3B0,#F59E0B,#FDE68A,#B45309,#FFF3B0,#F59E0B)}
 .r4 .card-in{animation:foil 5s linear infinite;box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 26px rgba(251,191,36,.55)}
-@keyframes foil{to{background-position:300% 0}}
+@keyframes foil{50%{background-position:100% 0}}
 .r4 .fx{background:linear-gradient(110deg,transparent 30%,rgba(255,236,160,.28) 48%,transparent 60%);background-size:260% 100%;animation:sweep 3.4s ease-in-out infinite}
 @keyframes sweep{from{background-position:120% 0}to{background-position:-60% 0}}
 .r4 .shine{background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55),transparent 40%),repeating-linear-gradient(115deg,#ff5d8f 0%,#ffd166 12%,#7cf5c3 24%,#63b3ff 36%,#c77dff 48%,#ff5d8f 60%);background-size:100% 100%,300% 300%;background-position:0 0,var(--mx,50%) var(--my,50%);mix-blend-mode:color-dodge}
@@ -5987,7 +5987,7 @@ const P=RAW.split('\n').map(l=>{let [full,short,club,pos,nat,ovr,att,def,vit]=l.
 P.sort((a,b)=>b.ovr-a.ovr);
 const BY={};P.forEach(p=>{if(BY[p.id])p.id+='-'+slug(p.club);BY[p.id]=p});
 // cartes de l'équipe de la semaine : envoyées par le serveur, rangées à part (ni albums, ni tirages hors ligne)
-const SP=[],weekN=w=>String(w||'').split('-')[1]||'';
+const SPO={toty:0,totm:1,sem:2},SP=[],weekN=w=>String(w||'').split('-')[1]||'';
 // carte spéciale : « sem » = équipe de la semaine, « toty » = équipe de l'année (week = l'année, ex. 2026)
 const MOISC=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'],MOISW=['JANV','FÉVR','MARS','AVR','MAI','JUIN','JUIL','AOÛT','SEPT','OCT','NOV','DÉC'],MOISWE=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const mIdx=w=>Math.max(0,Math.min(11,(+String(w||'').slice(5,7)||1)-1)),mWm=p=>(document.documentElement.lang==='en'?MOISWE:MOISW)[mIdx(p.week)];
@@ -5995,7 +5995,7 @@ const spTag=p=>p.sp==='toty'?'TOTY '+p.week:p.sp==='totm'?'TOTM · '+MOISC[mIdx(
 function regSpecials(l){if(!Array.isArray(l))return;l.forEach(a=>{if(!Array.isArray(a))return;const [id,b,ovr,att,def,vit,r,wk,end,kd]=a,B=BY[b];if(!B||!id)return;
   const sp=kd==='toty'?'toty':kd==='totm'?'totm':'sem';
   const o={id,ovr:+ovr,att:+att,def:+def,vit:+vit,r:Math.max(0,Math.min(5,+r)),sp,base:b,week:wk,ends:end?Date.parse(end):0,x:false,key:B.key+(sp==='toty'?' equipe de l annee toty':sp==='totm'?' joueur du mois totm':' equipe de la semaine')};
-  if(BY[id]&&BY[id].sp)Object.assign(BY[id],o);else if(!BY[id]){const c=Object.assign({},B,o);BY[id]=c;SP.push(c)}});SP.sort((a,b)=>String(b.week).localeCompare(String(a.week))||b.ovr-a.ovr)}
+  if(BY[id]&&BY[id].sp)Object.assign(BY[id],o);else if(!BY[id]){const c=Object.assign({},B,o);BY[id]=c;SP.push(c)}});SP.sort((a,b)=>SPO[a.sp]-SPO[b.sp]||String(b.week).localeCompare(String(a.week))||b.ovr-a.ovr)}
 const twLive=()=>SP.filter(p=>p.sp==='sem'&&p.ends>Date.now()+(NET&&NET.skew||0)),totyLive=()=>SP.filter(p=>p.sp==='toty'&&p.ends>Date.now()+(NET&&NET.skew||0)),totmLive=()=>SP.filter(p=>p.sp==='totm'&&p.ends>Date.now()+(NET&&NET.skew||0));
 const BYR=RAR.map((_,i)=>P.filter(p=>p.r===i)),BYRS=RAR.map((_,i)=>P.filter(p=>p.r===i&&!p.x)),ICONS=P.filter(p=>p.lg==='Légendes');
 const PACKS={std:{cost:500,min:0,name:'Monde',sub:'10 championnats',fs:.19,cls:'',ic:'globe',pt:3},col:{cost:300,min:0,max:2,name:'Collection',sub:'Commune à Rare',fs:.13,cls:' col',col:1,ic:'layers',pt:4},elite:{cost:1500,min:2,name:'Élite',cls:' elite',fs:.2,ic:'star',pt:1,note:'Rare garantie'},icon:{cost:7500,min:2,name:'Légendes',sub:'Icônes',fs:.155,cls:' icon',icon:1,ic:'crown',pt:0,note:'Épique garantie'},toty:{cost:5000,min:3,name:'TOTY',sub:'',fs:.2,cls:' toty',toty:1,ic:'cup',pt:2,note:'Épique garantie'}};
