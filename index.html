@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Q+8fEbKS2/54RYbp+ok5sZvsf1wm45FtuZdCCC6otiE=' 'sha256-SPp3MY6G5pE3ULMui7F8NrH+L0U27LEDTlPp7gUHsCc=' 'sha256-OutbvZpxgaQIceVOni2/5moZmphvQ4edflnors4Mn3g=' 'sha256-2bC3Ec9DR9xEg/3LXnmlmy2WABsh13gKC2TL5n47aGI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gZvmvhJ3FOvKr76EHRYq6OpHU4jKVO3S9Em6zB+Tx20=' 'sha256-Q+8fEbKS2/54RYbp+ok5sZvsf1wm45FtuZdCCC6otiE=' 'sha256-dSGSlkkhsV8Gc5p/nsww2oTINBIbQzGJiqEkQsGf/Aw=' 'sha256-OutbvZpxgaQIceVOni2/5moZmphvQ4edflnors4Mn3g=' 'sha256-2bC3Ec9DR9xEg/3LXnmlmy2WABsh13gKC2TL5n47aGI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vjzrsnnpjofgveusbbcg.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Virage TCG · Jeu de cartes à collectionner de football gratuit</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Outfit:wght@400;500;600;700&display=swap">
@@ -40,7 +40,7 @@ img{max-width:100%}
   --r0:#9AA3B2; --r1:#34D399; --r2:#38BDF8; --r3:#D946EF; --r4:#FBBF24; --r5:#FF3B4E;
 }
 *{box-sizing:border-box}
-html,body{height:100%}
+html{height:100%}body{min-height:100%}
 body{
   background:
     radial-gradient(900px 500px at 85% -10%,rgba(60,224,240,.10),transparent 60%),
@@ -5941,6 +5941,9 @@ const $=s=>document.querySelector(s);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Performances : mode économie sur écran tactile (auto), ou choix du joueur ; pause des effets quand l'écran n'est plus touché */
 const ROOT=document.documentElement;let GFX='auto',ECO=false;
+/* téléphone : la barre du bas sort de l'en-tête collant, sinon iOS peut la décaler au milieu de l'écran pendant le défilement */
+{const n=document.querySelector('header .nav'),home=document.createComment('nav'),mq=matchMedia('(max-width:900px)');n.before(home);
+const put=()=>{if(mq.matches)document.querySelector('header.top').after(n);else home.after(n)};put();mq.addEventListener('change',put)}
 function gfxSet(v){if(v){GFX=v;try{localStorage.setItem('virage-gfx',v)}catch(e){}}
   ECO=GFX==='eco'||(GFX==='auto'&&(matchMedia('(hover:none) and (pointer:coarse)').matches||innerWidth<=900));ROOT.classList.toggle('eco',ECO)}
 try{const g=localStorage.getItem('virage-gfx');if(['auto','eco','max'].includes(g))GFX=g}catch(e){}
